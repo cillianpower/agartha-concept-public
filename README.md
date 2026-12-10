@@ -12,7 +12,7 @@ Agartha is a Linux desktop built on Fedora that tentatively uses niri for its co
 
 Because I have had to work on Agartha from a Mac that cannot boot Linux, I have ended up making a distinct “Mac mode” for Agartha that considers the unique shape and dimensions of current notched MacBook screens when configuring type scale, spacing, corners, etc.
 
-![Fastfetch in the Agartha concept terminal, with the detailed braille Earth logo beside simulated system information](docs/screenshots/fastfetch.png)
+![Fastfetch and the detailed braille Earth logo in a floating, translucent terminal over Metal Wave](docs/screenshots/fastfetch.webp)
 
 ## Installation
 
