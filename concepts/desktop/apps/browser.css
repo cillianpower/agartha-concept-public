@@ -1,0 +1,220 @@
+/* zen: transparent chrome over niri's blur (userChrome.css: the neutral glass is transparent), the page an opaque card
+   inset by zen's separation (8) with zen's corner (8, approximate). everything is under .zb so the desktop's own
+   styles and other apps don't meet it. */
+.zb { flex: 1; display: flex; min-height: 0; min-width: 0; color: var(--app-ink, #e4e2e3); font: 13px "Inter Display", Inter, system-ui, sans-serif; }
+.zb button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+.zb svg { width: 16px; height: 16px; display: block; }
+
+/* ---- the sidebar ---- */
+.zb-side { width: 216px; flex: none; box-sizing: border-box; padding: 8px 6px 8px 8px; display: flex; flex-direction: column; gap: 6px; min-height: 0; }
+.zb-nav { display: flex; gap: 2px; }
+.zb-nav button { width: 30px; height: 28px; border-radius: 6px; display: flex; align-items: center; justify-content: center; color: rgba(228, 226, 227, 0.8); }
+.zb-nav button:hover:not(:disabled), .zb-newtab:hover, .zb-tab:hover:not([data-on]), .zb-pins button:hover { background: rgb(var(--hi) / 0.08); }
+.zb-nav button:disabled { color: rgba(228, 226, 227, 0.3); cursor: default; }
+.zb-urlform { margin: 0; }
+.zb-url { width: 100%; box-sizing: border-box; height: 32px; border-radius: 8px; border: 0; outline: none; padding: 0 10px;
+  background: rgb(var(--hi) / 0.07); color: #e4e2e3; font: inherit; font-size: 12.5px; }
+.zb-url::placeholder { color: rgba(228, 226, 227, 0.45); }
+.zb-url:focus { background: rgb(var(--hi) / 0.12); box-shadow: inset 0 0 0 1px rgb(var(--hi) / 0.18); }
+.zb-pins { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 4px 0 6px; }
+.zb-pins button { height: 36px; border-radius: 8px; background: rgb(var(--hi) / 0.06); display: flex; align-items: center; justify-content: center; }
+.zb-pins i, .zb-tab i { font-style: normal; font-weight: 600; font-size: 11px; text-transform: uppercase; width: 16px; height: 16px; border-radius: 4px;
+  display: flex; align-items: center; justify-content: center; background: rgb(var(--hi) / 0.16); color: #f5f5f8; flex: none; }
+.zb-tabs { display: flex; flex-direction: column; gap: 2px; overflow-y: auto; min-height: 0; flex: 0 1 auto; }
+.zb-tab { height: 32px; flex: none; border-radius: 8px; display: flex; align-items: center; gap: 8px; padding: 0 4px 0 8px; cursor: default;
+  color: rgba(228, 226, 227, 0.82); }
+.zb-tab span { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.zb-tab[data-on] { background: rgb(var(--hi) / 0.13); color: #fff; }
+.zb-tab button { width: 22px; height: 22px; border-radius: 5px; display: flex; align-items: center; justify-content: center; opacity: 0; color: rgba(228, 226, 227, 0.8); }
+.zb-tab button svg { width: 12px; height: 12px; }
+.zb-tab:hover button, .zb-tab[data-on] button { opacity: 1; }
+.zb-tab button:hover { background: rgb(var(--hi) / 0.12); }
+.zb-spin { animation: zb-pulse 1s ease-in-out infinite alternate; }
+@keyframes zb-pulse { from { opacity: 1; } to { opacity: 0.35; } }
+.zb-newtab { height: 32px; border-radius: 8px; display: flex; align-items: center; gap: 8px; padding: 0 8px; color: rgba(228, 226, 227, 0.6); flex: none; }
+
+/* ---- the card ---- */
+.zb-card { flex: 1; min-width: 0; position: relative; margin: 8px 8px 8px 0; border-radius: 8px; overflow: hidden; background: #1c1b22;
+  box-shadow: 0 0 0 1px rgb(var(--hi) / 0.04); display: flex; flex-direction: column; }
+.zb-pages { flex: 1; min-height: 0; position: relative; }
+.zb-page { position: absolute; inset: 0; overflow-y: auto; overflow-x: hidden; outline: none; color: #e8e6ea; user-select: text; scroll-behavior: auto; }
+.zb-page[hidden] { display: none; }
+.zb-page ::selection { background: rgba(143, 181, 255, 0.35); }
+.zb-page a { color: #8fb5ff; text-decoration: none; }
+.zb-page a:hover { text-decoration: underline; }
+.zb-page img { max-width: 100%; height: auto; }
+.zb-page code { font: 0.88em "JetBrains Mono", ui-monospace, monospace; background: rgb(var(--hi) / 0.07); padding: 1px 4px; border-radius: 4px; }
+.zb-page pre { font: 12.5px/1.5 "JetBrains Mono", ui-monospace, monospace; background: rgb(var(--hi) / 0.05); padding: 12px 14px; border-radius: 6px; overflow-x: auto; }
+.zb-page pre code { background: none; padding: 0; font-size: inherit; }
+.zb-page table { border-collapse: collapse; margin: 12px 0; font-size: 13px; }
+.zb-page th, .zb-page td { border: 1px solid #34333b; padding: 6px 10px; text-align: left; vertical-align: top; }
+.zb-page th { background: rgb(var(--hi) / 0.04); font-weight: 600; }
+.zb-page blockquote { margin: 12px 0; padding: 2px 14px; border-left: 3px solid #45444d; color: #c6c4cc; }
+.zb-page hr { border: 0; border-top: 1px solid #34333b; margin: 20px 0; }
+.zb-page mark.zb-hit { background: rgba(255, 227, 114, 0.35); color: inherit; border-radius: 2px; }
+.zb-page mark.zb-hit.cur { background: #ffe372; color: #1c1b22; }
+.zb-status { position: absolute; left: 0; bottom: 0; max-width: 70%; padding: 3px 8px; font-size: 11.5px; background: #2a2930; color: #d8d6dc;
+  border-top-right-radius: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: none; }
+.zb-find { display: flex; align-items: center; gap: 4px; padding: 6px 8px; background: #26252c; border-bottom: 1px solid #34333b; }
+.zb-find[hidden] { display: none; }
+.zb-find input { flex: 0 1 240px; height: 26px; border-radius: 6px; border: 0; outline: none; background: rgb(var(--hi) / 0.08); color: #e4e2e3; padding: 0 8px; font: inherit; }
+.zb-find-count { min-width: 70px; font-size: 12px; color: rgba(228, 226, 227, 0.6); padding: 0 6px; }
+.zb-find button { width: 26px; height: 26px; border-radius: 6px; display: flex; align-items: center; justify-content: center; }
+.zb-find button:hover { background: rgb(var(--hi) / 0.1); }
+
+/* ---- the sites ---- */
+/* the new tab */
+.zb-page .nt { min-height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 28px; padding: 40px 24px; box-sizing: border-box; }
+.zb-page .nt-search { width: min(520px, 90%); margin: 0; }
+.zb-page .nt-search input { width: 100%; box-sizing: border-box; height: 44px; border-radius: 10px; border: 0; outline: none; padding: 0 16px; font: 15px "Inter Display", Inter, system-ui, sans-serif;
+  background: rgb(var(--hi) / 0.07); color: #e8e6ea; }
+.zb-page .nt-pins { display: grid; grid-template-columns: repeat(3, 96px); gap: 12px; }
+.zb-page .nt-pins a { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 14px 6px; border-radius: 10px; color: #d8d6dc; font: 12px "Inter Display", Inter, system-ui, sans-serif; }
+.zb-page .nt-pins a:hover { background: rgb(var(--hi) / 0.06); text-decoration: none; }
+.zb-page .nt-pins i { font-style: normal; font-weight: 600; text-transform: uppercase; width: 36px; height: 36px; border-radius: 9px; display: flex; align-items: center; justify-content: center;
+  background: rgb(var(--hi) / 0.12); color: #fff; font-size: 15px; }
+
+/* search.local */
+.zb-page .se-home { min-height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 0 24px; box-sizing: border-box; font-family: "Inter Display", Inter, system-ui, sans-serif; }
+.zb-page .se-home h1 { font-weight: 600; font-size: 34px; letter-spacing: -0.02em; margin: 0 0 18px; }
+.zb-page .se-note { color: #9a98a0; font-size: 12.5px; }
+.zb-page .se-form { display: flex; gap: 6px; width: min(560px, 100%); margin: 0; }
+.zb-page .se-form input { flex: 1; height: 38px; border-radius: 19px; border: 1px solid #3a3940; background: #24232a; color: #e8e6ea; padding: 0 16px; font: 14px "Inter Display", Inter, system-ui, sans-serif; outline: none; }
+.zb-page .se-form input:focus { border-color: #5d5c66; }
+.zb-page .se-form button { height: 38px; border-radius: 19px; padding: 0 16px; background: #2e2d35; color: #e8e6ea; font: 13px "Inter Display", Inter, system-ui, sans-serif; }
+.zb-page .se { padding: 18px 28px 40px; font-family: "Inter Display", Inter, system-ui, sans-serif; max-width: 720px; }
+.zb-page .se-top { display: flex; align-items: center; gap: 18px; margin-bottom: 8px; }
+.zb-page .se-logo { font-weight: 600; font-size: 20px; color: #e8e6ea !important; letter-spacing: -0.02em; }
+.zb-page .se-count { color: #9a98a0; font-size: 12.5px; margin: 10px 0 18px; }
+.zb-page .se-hit { margin-bottom: 20px; }
+.zb-page .se-hit > a { font-size: 17px; }
+.zb-page .se-url { font-size: 12px; color: #9fb79a; margin-bottom: 2px; }
+.zb-page .se-hit p { margin: 4px 0 0; color: #c6c4cc; font-size: 13px; line-height: 1.5; }
+.zb-page .se-hit b { color: #fff; }
+.zb-page .se-live { color: #9a98a0; font-size: 12.5px; margin-top: 24px; }
+
+/* encyclopedia.local: a serif reading page */
+.zb-page .enc { padding: 0 36px 48px; font: 15px/1.6 Georgia, "Times New Roman", serif; max-width: 860px; }
+.zb-page .enc-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px 0; border-bottom: 1px solid #34333b; margin-bottom: 22px;
+  font-family: "Inter Display", Inter, system-ui, sans-serif; }
+.zb-page .enc-head > a { font: 600 15px Georgia, serif; color: #e8e6ea; letter-spacing: 0.02em; }
+.zb-page .enc-head form { margin: 0; }
+.zb-page .enc-head input { height: 28px; width: 200px; border-radius: 6px; border: 1px solid #3a3940; background: #24232a; color: #e8e6ea; padding: 0 10px; font: 13px system-ui; outline: none; }
+.zb-page .enc h1 { font: 400 30px/1.2 Georgia, serif; margin: 0 0 4px; padding-bottom: 6px; border-bottom: 1px solid #34333b; }
+.zb-page .enc h2 { font: 400 21px Georgia, serif; margin: 26px 0 8px; padding-bottom: 4px; border-bottom: 1px solid #2c2b32; }
+.zb-page .enc p { margin: 0 0 12px; }
+.zb-page .enc-from { font: 12px "Inter Display", Inter, system-ui, sans-serif; color: #9a98a0; margin: 6px 0 16px !important; }
+.zb-page .enc-info { float: right; clear: right; width: 260px; margin: 0 0 16px 22px; font: 12.5px/1.45 "Inter Display", Inter, system-ui, sans-serif; background: rgb(var(--hi) / 0.03); }
+.zb-page .enc-info caption { font-weight: 600; font-size: 14px; padding: 8px; background: rgb(var(--hi) / 0.06); border: 1px solid #34333b; border-bottom: 0; }
+.zb-page .enc-info th { width: 38%; background: none; font-weight: 600; }
+.zb-page .enc-list li { margin: 6px 0; }
+.zb-page .enc ul { padding-left: 22px; }
+
+/* niri-docs.local */
+.zb-page .nd { display: flex; min-height: 100%; font: 14px/1.6 "Inter Display", Inter, system-ui, sans-serif; }
+.zb-page .nd-nav { width: 190px; flex: none; padding: 20px 14px; border-right: 1px solid #2c2b32; display: flex; flex-direction: column; gap: 2px; box-sizing: border-box; }
+.zb-page .nd-nav b { font-size: 18px; margin: 0 8px 12px; letter-spacing: -0.01em; }
+.zb-page .nd-nav a { padding: 5px 8px; border-radius: 6px; color: #c6c4cc; font-size: 13px; }
+.zb-page .nd-nav a[data-on] { background: rgb(var(--hi) / 0.08); color: #fff; }
+.zb-page .nd-main { flex: 1; min-width: 0; padding: 10px 32px 48px; max-width: 760px; }
+.zb-page .nd-main h1 { font-size: 28px; letter-spacing: -0.02em; margin: 18px 0 12px; }
+.zb-page .nd-main h2 { font-size: 19px; margin: 28px 0 8px; }
+
+/* news.local */
+.zb-page .nw { padding: 0 32px 32px; font: 16px/1.65 Charter, "Iowan Old Style", Georgia, serif; max-width: 860px; }
+.zb-page .nw-head { display: flex; align-items: baseline; gap: 16px; padding: 18px 0 14px; border-bottom: 2px solid #e8e6ea; margin-bottom: 24px; }
+.zb-page .nw-head a { font: 700 26px Charter, Georgia, serif; color: #e8e6ea; letter-spacing: -0.02em; }
+.zb-page .nw-head span { font: 12px "Inter Display", Inter, system-ui, sans-serif; color: #9a98a0; }
+.zb-page .nw a h1, .zb-page .nw a h2 { color: #e8e6ea; }
+.zb-page .nw-lead { display: block; padding-bottom: 22px; border-bottom: 1px solid #34333b; }
+.zb-page .nw-lead h1 { font-size: 34px; line-height: 1.15; margin: 0 0 10px; letter-spacing: -0.02em; }
+.zb-page .nw-lead p, .zb-page .nw-grid p { color: #c6c4cc; margin: 0 0 8px; }
+.zb-page .nw time { font: 12px "Inter Display", Inter, system-ui, sans-serif; color: #9a98a0; }
+.zb-page .nw-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; padding: 22px 0; }
+.zb-page .nw-grid h2 { font-size: 21px; line-height: 1.2; margin: 0 0 8px; }
+.zb-page .nw a:hover { text-decoration: none; }
+.zb-page .nw a:hover h1, .zb-page .nw a:hover h2 { text-decoration: underline; }
+.zb-page .nw-story { max-width: 640px; }
+.zb-page .nw-story h1 { font-size: 36px; line-height: 1.15; margin: 6px 0 12px; letter-spacing: -0.02em; }
+.zb-page .nw-stand { font-size: 19px; color: #c6c4cc; margin: 0 0 24px; }
+.zb-page .nw-story h2 { font-size: 20px; margin: 28px 0 6px; }
+.zb-page .nw-more { margin-top: 36px; padding-top: 16px; border-top: 1px solid #34333b; display: flex; flex-direction: column; gap: 6px; font-family: "Inter Display", Inter, system-ui, sans-serif; font-size: 14px; }
+.zb-page .nw-more h3 { margin: 0 0 4px; font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; color: #9a98a0; }
+.zb-page .nw-foot { margin-top: 32px; padding-top: 12px; border-top: 1px solid #34333b; font: 12px "Inter Display", Inter, system-ui, sans-serif; color: #77757d; }
+
+/* docs.local */
+.zb-page .dc-main { padding: 8px 40px 64px; max-width: 760px; font: 14.5px/1.65 "Inter Display", Inter, system-ui, sans-serif; }
+.zb-page .dc-main h1 { font-size: 30px; letter-spacing: -0.02em; margin: 24px 0 10px; }
+.zb-page .dc-main h2 { font-size: 20px; margin: 36px 0 10px; padding-top: 8px; border-top: 1px solid #2c2b32; }
+
+/* code.local */
+.zb-page .ch { font: 13.5px/1.5 "Inter Display", Inter, system-ui, sans-serif; min-height: 100%; }
+.zb-page .ch-head { display: flex; align-items: center; gap: 8px; padding: 12px 24px; background: #17161c; border-bottom: 1px solid #2c2b32; font-size: 15px; }
+.zb-page .ch-head span { color: #6d6b74; }
+.zb-page .ch-head a { color: #e8e6ea; }
+.zb-page .ch-head em { font-style: normal; font-size: 11px; border: 1px solid #45444d; color: #9a98a0; border-radius: 10px; padding: 0 8px; margin-left: 4px; }
+.zb-page .ch-main { padding: 18px 24px 40px; max-width: 980px; }
+.zb-page .ch-bar { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+.zb-page .ch-branch { font-size: 12px; padding: 3px 10px; border-radius: 6px; background: #2a2930; border: 1px solid #3a3940; }
+.zb-page .ch-crumbs { font-size: 14px; }
+.zb-page .ch-files { width: 100%; margin: 0; border: 1px solid #34333b; border-radius: 6px; border-collapse: separate; border-spacing: 0; overflow: hidden; }
+.zb-page .ch-files td { border: 0; border-top: 1px solid #2c2b32; padding: 7px 12px; color: #9a98a0; font-size: 13px; }
+.zb-page .ch-files tr:first-child td { border-top: 0; }
+.zb-page .ch-files td:first-child { color: #e8e6ea; width: 55%; }
+.zb-page .ch-files td:first-child a { color: #e8e6ea; }
+.zb-page .ch-files tr:hover td { background: rgb(var(--hi) / 0.03); }
+.zb-page .ch-ico { display: inline-block; width: 16px; color: #8fb5ff; }
+.zb-page .ch-readme, .zb-page .ch-file { margin-top: 18px; border: 1px solid #34333b; border-radius: 6px; overflow: hidden; }
+.zb-page .ch-readme h4 { margin: 0; padding: 8px 14px; font-size: 13px; background: #17161c; border-bottom: 1px solid #2c2b32; }
+.zb-page .ch-readme .md, .zb-page .ch-md { padding: 4px 28px 24px; }
+.zb-page .ch-file-head { display: flex; justify-content: space-between; padding: 8px 14px; font-size: 12.5px; color: #9a98a0; background: #17161c; border-bottom: 1px solid #2c2b32; }
+.zb-page .ch-file-head a { color: #9a98a0; padding: 2px 8px; border-radius: 5px; }
+.zb-page .ch-file-head a[data-on] { background: #2e2d35; color: #e8e6ea; }
+.zb-page .ch-code { margin: 0; border-radius: 0; background: none; padding: 10px 0; font-size: 12.5px; line-height: 1.55; white-space: pre; overflow-x: auto; }
+.zb-page .ch-code .ln { display: inline-block; width: 44px; padding-right: 14px; text-align: right; color: #5d5b64; user-select: none; }
+.zb-page .ch-img { padding: 16px; text-align: center; }
+.zb-page .md h1 { font-size: 26px; border-bottom: 1px solid #34333b; padding-bottom: 6px; margin: 20px 0 12px; }
+.zb-page .md h2 { font-size: 20px; border-bottom: 1px solid #2c2b32; padding-bottom: 4px; margin: 24px 0 10px; }
+.zb-page .md h3 { font-size: 16px; margin: 20px 0 8px; }
+.zb-page .md p, .zb-page .md li { line-height: 1.6; }
+
+/* file:// */
+.zb-page .fv { padding: 16px 28px 40px; font: 13.5px/1.5 "Inter Display", Inter, system-ui, sans-serif; }
+.zb-page .fv h1 { font-size: 20px; font-weight: 600; margin: 8px 0 16px; }
+.zb-page .fv table { width: 100%; margin: 0; }
+.zb-page .fv td { border: 0; border-bottom: 1px solid #2c2b32; padding: 5px 10px; color: #9a98a0; }
+.zb-page .fv td:first-child { color: inherit; }
+.zb-page .fv-text { margin: 0; padding: 16px 20px; background: none; white-space: pre-wrap; min-height: 100%; box-sizing: border-box; }
+.zb-page .fv-img { min-height: 100%; display: flex; align-items: center; justify-content: center; background: #111; }
+.zb-page .fv-img img { max-height: 100%; object-fit: contain; }
+
+/* live wikipedia */
+.zb-page .wp { padding: 0 36px 48px; font: 15px/1.6 Georgia, "Times New Roman", serif; max-width: 860px; }
+.zb-page .wp-live { position: sticky; top: 0; z-index: 1; margin: 0 -36px 14px; padding: 7px 36px; font: 12px "Inter Display", Inter, system-ui, sans-serif; color: #c6c4cc;
+  background: #26252c; border-bottom: 1px solid #34333b; }
+.zb-page .wp h1 { font: 400 30px/1.2 Georgia, serif; margin: 10px 0 14px; padding-bottom: 6px; border-bottom: 1px solid #34333b; }
+.zb-page .wp h2 { font: 400 21px Georgia, serif; margin: 26px 0 8px; padding-bottom: 4px; border-bottom: 1px solid #2c2b32; }
+.zb-page .wp figure { margin: 12px 0; }
+.zb-page .wp figcaption { font: 12px system-ui; color: #9a98a0; }
+.zb-page .wp .wp-infobox { float: right; clear: right; max-width: 280px; margin: 0 0 16px 22px; font: 12px/1.4 system-ui; }
+.zb-page .wp sup { font-size: 0.7em; line-height: 0; }
+
+/* errors */
+.zb-page .err { padding: 60px 48px; max-width: 560px; font: 14px/1.6 "Inter Display", Inter, system-ui, sans-serif; }
+.zb-page .err h1 { font-size: 24px; letter-spacing: -0.01em; margin: 0 0 12px; }
+
+/* real web: the site in a frame on the bridge's proxy. while a window is dragged or resized the frame lets the pointer through */
+.zb-frame { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: #fff; }
+.zb-page[data-site=live] { overflow: hidden; }
+.screen[data-dragging] .zb-frame { pointer-events: none; }
+.zb-live { margin: -2px 2px 6px; font-size: 10px; letter-spacing: 0.02em; color: rgb(var(--hi) / 55%); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.zb-live[hidden] { display: none; }
+.zb-page .nt-note { max-width: 520px; margin: 28px auto 0; font-size: 12px; line-height: 1.5; color: rgb(var(--hi) / 45%); text-align: center; }
+
+/* light mode (the desktop's, main.js setScheme): the chrome's ink is the shell's; the pages keep their own (a site's
+   scheme is the site's) */
+.screen[data-scheme=light] :is(.zb-url, .zb-find input) { color: var(--app-ink); }
+.screen[data-scheme=light] .zb-url::placeholder { color: rgb(from var(--app-ink) r g b / 0.45); }
+.screen[data-scheme=light] .zb-tab { color: rgb(from var(--app-ink) r g b / 0.82); }
+.screen[data-scheme=light] .zb-tab[data-on] { color: var(--app-ink); }
+.screen[data-scheme=light] :is(.zb-pins i, .zb-tab i) { color: var(--app-ink); }

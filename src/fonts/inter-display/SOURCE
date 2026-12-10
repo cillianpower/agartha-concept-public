@@ -1,0 +1,1 @@
+inter display 4.1, copied 2026-12-07 from the try agartha vm (fedora 45 rsms-inter-fonts-4.1-4.fc45), the same files the reference renders with. ofl (OFL.txt). agartha installs it from fedora rather than its assets, so tools/sync-tokens.mjs does not bring it; this copy is the concept's own.

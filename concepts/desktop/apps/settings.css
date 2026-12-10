@@ -1,0 +1,45 @@
+/* settings (gnome control centre), on adwaita.css: a sidebar of pages, each page boxed lists in a 600 clamp */
+.settings { display: flex; flex-direction: column; }
+.settings .g-sidebar-pane { width: 220px; }
+.settings .g-sidebar-pane .g-headerbar { background: transparent; box-shadow: none; }
+.settings .g-sidebar-pane .search { padding: 0 6px 6px; }
+.settings .g-content-pane { background-color: var(--window-bg-color); }
+.settings .page { flex: 1; overflow: auto; }
+.settings .page::-webkit-scrollbar { width: 8px; }
+.settings .page::-webkit-scrollbar-thumb { background: color-mix(in srgb, currentColor 20%, transparent); border-radius: 99px; }
+.settings .g-row .g-icon.lead { opacity: 0.8; }
+.settings .g-row .g-scale { max-width: 260px; }
+.settings .signal { display: inline-flex; gap: 2px; align-items: flex-end; height: 12px; }
+.settings .signal i { width: 3px; background: currentColor; border-radius: 1px; opacity: 0.25; }
+.settings .signal i.on { opacity: 1; }
+.settings .connected { font-size: var(--caption-size); }
+
+/* the displays page: the arrangement drawn to scale */
+.settings .arrange { height: 180px; display: flex; align-items: center; justify-content: center; gap: 12px; border-radius: var(--card-radius);
+  background-color: color-mix(in srgb, currentColor 4%, transparent); margin-bottom: 24px; }
+.settings .arrange .mon { position: relative; border-radius: 6px; background: color-mix(in srgb, currentColor 22%, transparent);
+  display: flex; align-items: center; justify-content: center; font-weight: 700; outline: 2px solid transparent; }
+.settings .arrange .mon.sel { outline-color: var(--accent-color); }
+.settings .arrange .mon .notch { position: absolute; top: 0; left: 50%; transform: translateX(-50%); background: #000; border-radius: 0 0 3px 3px; }
+
+/* appearance: wallpapers and the style choices */
+.settings .walls { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
+.settings .walls button { appearance: none; border: 0; padding: 0; aspect-ratio: 16 / 10; border-radius: var(--card-radius); overflow: hidden;
+  background: #000 center / cover; outline: 3px solid transparent; outline-offset: 2px; cursor: default; }
+.settings .walls button:hover { outline-color: color-mix(in srgb, currentColor 25%, transparent); }
+.settings .walls button[aria-pressed=true] { outline-color: var(--accent-color); }
+.settings .styles { display: flex; gap: 18px; justify-content: center; padding: 12px 0 6px; }
+.settings .styles .opt { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.settings .styles .swatch { width: 140px; height: 88px; border-radius: var(--card-radius); outline: 3px solid transparent; outline-offset: 2px;
+  display: flex; flex-direction: column; overflow: hidden; }
+.settings .styles .opt[aria-pressed=true] .swatch { outline-color: var(--accent-color); }
+.settings .styles .opt:hover:not([aria-pressed=true]) .swatch { outline-color: color-mix(in srgb, currentColor 25%, transparent); }
+.settings .styles .swatch b { height: 22px; flex: none; }
+.settings .styles .swatch i { flex: 1; margin: 8px; border-radius: 4px; }
+
+.settings .about-hero { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 12px 0 30px; }
+.settings .about-hero .mark { width: 96px; height: 96px; border-radius: 26px; background: color-mix(in srgb, currentColor 8%, transparent);
+  display: flex; align-items: center; justify-content: center; }
+.settings .about-hero .mark svg { width: 56px; height: 56px; stroke-width: 0.9; }
+.settings .row-chevron { opacity: 0.6; }
+.settings .g-row .value { font-variant-numeric: tabular-nums; }

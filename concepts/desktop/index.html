@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>desktop · agartha concept</title>
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <div id="stage"></div>
+    <!-- the things that are keys on the mac, as buttons beside the screen (never over it). hidden in the host. -->
+    <aside class="controls" aria-label="keys and gestures as buttons">
+      <h2>shell</h2>
+      <button data-k="launcher">launcher <kbd data-mod>space</kbd></button>
+      <button data-k="cc">control centre</button>
+      <button data-k="overview">overview <kbd data-mod>o</kbd></button>
+      <div class="pair">
+        <button data-k="workspace">workspace mode</button><button data-k="system">system mode</button>
+        <button data-k="capture">capture mode</button><button data-k="cheat">every key</button>
+      </div>
+      <h2>review</h2>
+      <div class="pair">
+        <button data-k="note">a note <kbd data-mod>n</kbd></button><button data-k="hold">hold <kbd data-mod></kbd></button>
+      </div>
+      <p class="note"><kbd data-mod>n</kbd> drops a note pinned to the moment (the state and the mac's screen) into the round's file. hold the modifier alone for the key hints, or a status glance in fullscreen.</p>
+      <h2>hardware <small>(keys on the mac)</small></h2>
+      <div class="pair">
+        <button data-k="volDown">volume −</button><button data-k="volUp">volume +</button>
+        <button data-k="brightDown">brightness −</button><button data-k="brightUp">brightness +</button>
+        <button data-k="media">demo media</button><button data-k="notify">a notification</button>
+      </div>
+      <button data-k="lock">lock</button>
+      <h2>windows <small>(every chord)</small></h2>
+      <div class="chords" data-chords></div>
+      <h2>trackpad <small>(simulated)</small></h2>
+      <div class="gestures">
+        <button data-g="2:left">2 ←</button><button data-g="2:right">2 →</button>
+        <button data-g="3:left">3 ←</button><button data-g="3:right">3 →</button>
+        <button data-g="3:up">3 ↑</button><button data-g="3:down">3 ↓</button>
+        <button data-g="4:up">4 ↑</button><button data-g="4:down">4 ↓</button>
+      </div>
+      <div class="g-note" id="gnote"></div>
+      <h2>look</h2>
+      <button data-k="slow">slow motion ×5</button>
+      <button data-k="dock">dock: off (an option)</button>
+      <label>wallpaper <select data-wall></select></label>
+      <label>screen <select data-screen><option value="macbook-pro-16">macbook pro 16″ (notch)</option><option value="monitor-4k">27″ 4k monitor (no notch)</option><option value="framework-13">framework 13 (no notch)</option></select></label>
+      <button data-k="resetFiles">reset files <small>(the mock home)</small></button>
+      <p class="note" data-live></p>
+      <p class="keys">mod is ⌘ on the mac host and ⌥ in a browser; ctrl+space opens the launcher too. plain keys go to the focused window. esc closes the top surface; ctrl+←/→ walks the panel's pages. mod+drag moves a window; a window's right edge drags its width. the mode keys are the spec's proposals (open there). click the review's title to hide it.</p>
+    </aside>
+    <script type="module" src="./main.js"></script>
+  </body>
+</html>

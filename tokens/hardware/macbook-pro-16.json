@@ -1,0 +1,65 @@
+{
+  "name": "macbook pro 16-inch (2021 and later)",
+  "measured": "2026-12-01, on a 16-inch m4 pro (Mac16,7) through the try agartha vm at the panel's native mode, with tools/mac-panel-calibrate",
+  "match": {
+    "device_tree": [
+      "apple,j616s",
+      "apple,j616c"
+    ],
+    "vm_display_cutouts": "3456x2234:64",
+    "unverified_same_panel": [
+      "apple,j316s",
+      "apple,j316c",
+      "apple,j416s",
+      "apple,j416c",
+      "apple,j516s",
+      "apple,j516c"
+    ]
+  },
+  "units": "panel pixels, origin at the panel's top-left. at scale 2 one logical pixel is two of these",
+  "panel": {
+    "width": 3456,
+    "height": 2234,
+    "refresh_hz": 120,
+    "height_without_notch_strip": 2160,
+    "notes": "asahi hides the notch strip by default (a 3456x2160 mode, everything 74 px lower on the glass); appledrm.show_notch=1 gives the full 3456x2234 that this file describes"
+  },
+  "notch": {
+    "x": 1544,
+    "y": 0,
+    "width": 368,
+    "height": 64,
+    "centred": true,
+    "bottom_corner": {
+      "shape": "circle",
+      "radius": 20,
+      "measured_range": [
+        19,
+        21
+      ]
+    },
+    "top_edge": "flush with the top of the glass; no concave flare was found",
+    "evidence": "edges bisected to the pixel; the edge pixels are dimmed by the hardware, so each edge lies inside a pixel: fully covered 1544..1911 (368), edges allow 368-370 (369 by line matching, 370 from apple's NSScreen.auxiliaryTop*Area). the corner, probed at 20, 45 and 70 degrees, allows a circle of 19-21 depending on how faint a dimmed pixel counts as seen; left and right agree. safeAreaInsets gives the same 64 high",
+    "width_range": [
+      368,
+      370
+    ]
+  },
+  "top_corners": {
+    "shape": "circle",
+    "radius": 40,
+    "measured_range": [
+      38,
+      40
+    ],
+    "alternative": {
+      "shape": "superellipse",
+      "radius": 72,
+      "exponent": 4.2
+    },
+    "evidence": "probed at 20, 45 and 70 degrees on the left, 45 on the right (1 px apart). a circle of 38-40 fits, depending on how faint a dimmed edge pixel counts as seen; 40 is taken as twice the notch's 20, the likely design value, and lies within half a pixel of every answer. a superellipse of 72 / 4.2 fits as well and is never more than about 1 px from the circle"
+  },
+  "bottom_corners": {
+    "shape": "square"
+  }
+}

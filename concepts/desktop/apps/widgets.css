@@ -1,0 +1,14 @@
+/* widgets, on adwaita.css */
+.widgets .g-content-pane { overflow: hidden; }
+.widgets .wf-page { background-color: var(--window-bg-color); }
+.widgets .g-clamp { max-width: 760px; }
+.widgets .cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 24px; }
+.widgets .line { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.widgets .card-demo { padding: 18px; display: flex; flex-direction: column; gap: 6px; }
+.widgets .levels span { display: block; }
+.widgets .stage { position: relative; height: 140px; border-radius: var(--card-radius); overflow: hidden;
+  background: linear-gradient(135deg, #3a5566, #121c24); }
+.widgets .stage .g-popover { position: absolute; left: 18px; top: 18px; }
+.widgets .tabs-demo { border-radius: var(--card-radius); overflow: hidden; }
+.widgets .tabs-demo .g-tabbar { padding-top: 6px; }
+.widgets .tabs-demo .body { height: 48px; background: var(--view-bg-color); }

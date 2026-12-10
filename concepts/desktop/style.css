@@ -1,0 +1,499 @@
+/* the desktop: agartha's shell (one blurred surface: the bar and what grows from it) over niri's windows, drawn as agartha's
+   config installs them (config/: niri, the shell, ghostty, zen, gtk; tokens/agartha.json). the numbers are set from main.js as variables:
+   --r the window radius, --pr the panel radius (2 × --r, concentric), --pad the panel's padding (--r),
+   --blur and --tone niri's blur (tokens/agartha.json), --material-opacity the shared tint opacity. */
+body { margin: 0; background: #111; font: 13px system-ui; }
+.screen {
+  --palette-chroma: 0.12;
+  --wallpaper-presence: var(--desktop-wallpaper-presence, 1);
+  --desktop-blur: blur(var(--blur)) var(--tone);
+  --ui-font: "Inter Display", Inter, system-ui, sans-serif; /* libagartha's inter-variable switch sets inter, variable */
+  --ring: var(--installed-ring);
+  /* installed, measured on the vm 2026-12-07: ink is matugen's on_surface (#e4e2e3 on metal wave), the active fill
+     is white, its ink is on_primary (#2b303c), the alert is material's dark error (#ffb4ab) */
+  --shell-ink: var(--wall-on-surface, #e5e2e3);
+  --shell-active: #fff;
+  --shell-on-active: var(--wall-on-primary, #2c303d);
+  --shell-alert: #ffb4ab;
+  --shell-recording: #ff453a;
+}
+.screen[data-palette]:not([data-palette=installed]),
+.screen[data-palette]:not([data-palette=installed]) .tile {
+  --wall-chroma: calc(var(--palette-chroma) * var(--wallpaper-presence));
+  --app-surface: oklch(from var(--wall-surface) l calc(c * var(--wall-chroma)) h);
+  --shell-card: oklch(from var(--wall-surface-container) l calc(c * var(--wall-chroma)) h);
+  --shell-ink: oklch(from var(--wall-on-surface) l calc(c * var(--wall-chroma)) h);
+  --ring: var(--shell-active);
+  --shell-active: oklch(from var(--wall-primary) l calc(c * var(--wall-chroma)) h);
+  --shell-on-active: oklch(from var(--wall-on-primary) l calc(c * var(--wall-chroma)) h);
+  --shell-alert: oklch(from var(--wall-tertiary) l calc(c * var(--wall-chroma)) h);
+  --shell-recording: var(--shell-alert);
+  --app-ink: var(--shell-ink);
+}
+/* ---- light mode (the owner, 2026-12-10: "what about testing light mode with one of our light wallpapers?"; open in
+   agartha's spec/visual.md, "light and dark does not work as anticipated but that is ok for now", and spec/shell.md,
+   "light mode blur comes later"). a first pass, switched by the control centre's dark mode tile (main.js, setScheme).
+   --hi is the ink every overlay is mixed from: white on dark, black on light. the roles are the wallpaper's matugen
+   palette taken to light tones in oklch, a stand-in: tokens/wallpapers has only matugen's dark scheme (matugen isn't
+   on this mac to sync its light one). what sits on black keeps white ink: the notch, the lock screen, the bar over a
+   fullscreen window. ---- */
+.screen { --hi: 255 255 255; }
+.screen[data-scheme=light] { --hi: 0 0 0; color-scheme: light; }
+.screen[data-scheme=light][data-palette]:not([data-palette=installed]),
+.screen[data-scheme=light][data-palette]:not([data-palette=installed]) .tile {
+  --app-surface: oklch(from var(--wall-surface) 0.97 calc(c * var(--wall-chroma)) h);
+  --shell-card: oklch(from var(--wall-surface-container) 0.93 calc(c * var(--wall-chroma)) h);
+  --shell-ink: oklch(from var(--wall-on-surface) 0.24 calc(c * var(--wall-chroma)) h);
+  --shell-active: oklch(from var(--wall-primary) 0.3 calc(c * var(--wall-chroma)) h);
+  --shell-on-active: oklch(from var(--wall-on-primary) 0.98 calc(c * var(--wall-chroma)) h);
+  --shell-alert: oklch(from var(--wall-tertiary) 0.45 calc(c * var(--wall-chroma) * 2) h);
+}
+.screen[data-scheme=light] :is(.ears, .notch-flare, .lock, .capture) ,
+.screen[data-scheme=light][data-fs] .bar { --hi: 255 255 255; --shell-ink: #e4e2e3; --app-ink: #e4e2e3; }
+
+/* agartha's mono (assets/fonts, synced to tokens/fonts); inter display is the installed one (fedora's rsms-inter-fonts) */
+@font-face { font-family: "Fragment Mono"; src: local("Fragment Mono"), local("FragmentMono-Regular"), url("../../tokens/fonts/fragment-mono/FragmentMono-Regular.ttf") format("truetype"); }
+
+/* the wallpaper: agartha's own (tokens/wallpapers, synced from agartha's assets). */
+.wall, .backdrop { position: absolute; inset: 0; background-size: cover; background-position: center; }
+.backdrop { background-image: var(--xray-image); filter: var(--xray-filter, none); opacity: 0; }
+
+.layer { position: absolute; left: 0; top: 0; width: 100%; height: 100%; transform-origin: 0 0; }
+/* a workspace's outline, seen only in the overview */
+.ws-card { position: absolute; inset: 0; border-radius: var(--pr); opacity: 0; pointer-events: none;
+  background: rgb(var(--hi) / 0.03); box-shadow: 0 5px 30px 5px rgba(0, 0, 0, 0.3); }
+
+/* ---- windows ----
+   xray samples one pre-blurred wallpaper at the window's screen position, tiled or floating.
+   the shadow is niri's (softness 30, spread 5, offset 0 5): full (#0007) on the focused window, faint (#00000028) on the
+   others, cross-fading with focus (agartha config/niri/focus.kdl; --shadow-a is set per window from main.js). */
+.tile { --tile-fullscreen: 0; --tile-radius: calc(var(--r) * (1 - var(--tile-fullscreen)));
+  --wallpaper-presence: min(var(--desktop-wallpaper-presence, 1), calc(1 - var(--tile-fullscreen)));
+  position: absolute; box-sizing: border-box; border-radius: var(--tile-radius); overflow: hidden; contain: layout paint; background: #000;
+  box-shadow: 0 5px 30px 5px rgb(0 0 0 / var(--shadow-a, 0.157)); color: #e4e2e3; }
+.tile .xray { position: absolute; inset: 0; background: var(--xray-image) var(--xray-position, 0 0) / var(--xray-size, auto) no-repeat;
+  opacity: calc(1 - var(--tile-fullscreen)); filter: var(--xray-filter, none); }
+.tile .app { position: absolute; inset: 0; display: flex; flex-direction: column; overflow: hidden; }
+.tile[data-hidden] { pointer-events: none; }
+.screen[data-dragging=move] { cursor: grabbing; }
+.screen[data-dragging=resize] { cursor: ew-resize; }
+/* niri's tab indicator (its defaults: in the gap, 4 wide), one segment per tab */
+.tab-indicator { position: absolute; left: 0; top: 0; width: 4px; display: flex; flex-direction: column; gap: 4px; pointer-events: none; }
+.tab-indicator i { flex: 1; border-radius: 2px; background: rgb(var(--hi) / 0.25); }
+.tab-indicator i[data-on] { background: rgb(var(--hi) / 0.8); }
+/* the notch grown across the bar while a window is fullscreen (mac-mode.md) */
+.notch-grow { position: absolute; top: 0; left: 50%; transform: translateX(-50%); height: var(--bar-h); background: #000;
+  border-radius: 0 0 calc(var(--notch-radius) * (1 - var(--fullscreen))) calc(var(--notch-radius) * (1 - var(--fullscreen)));
+  pointer-events: none; visibility: hidden; }
+
+/* niri's focus ring: agartha's 0.5 logical (focus.kdl), #cccccc at max-opacity 40% (base.kdl) */
+.tile .ring { position: absolute; inset: 0; border-radius: var(--tile-radius); box-shadow: inset 0 0 0 var(--ring-w, 0.5px) var(--ring, #cccccc); pointer-events: none; opacity: 0; }
+/* ---- the shell: one surface ----
+   .shell-glass samples the same xray as the windows, with live blur as the wallpaper disappears in fullscreen.
+   clipped to the shell's outline (src/lib/shell-shape.js). .shell-black is the notch grown (spec/mac-mode.md: black
+   where the launcher leaves the notch, fading into the blur). .shell-fx draws niri's shadow and focus ring outside the
+   outline, only while the shell has focus (frameShadowOnFocus). */
+.shell-glass, .shell-black { position: absolute; inset: 0; pointer-events: none; }
+.shell-glass[data-live-blur] { -webkit-backdrop-filter: var(--desktop-blur); backdrop-filter: var(--desktop-blur); }
+.shell-glass[data-live-blur] .shell-sample { display: none; }
+.shell-glass::after { content: ''; position: absolute; inset: 0; }
+.shell-glass::after,
+.tile:is([data-app=terminal], [data-app=browser]) > .app {
+  background-color: rgb(from var(--app-surface, var(--installed-tint)) r g b / var(--material-opacity));
+}
+.shell-sample { position: absolute; inset: 0; background: var(--xray-image) center / cover no-repeat;
+  filter: var(--xray-filter, none); opacity: var(--wallpaper-presence); }
+.shell-black > div { position: absolute; top: 0; }
+.shell-fx { position: absolute; left: 0; top: 0; pointer-events: none; overflow: visible; }
+
+/* the bar: 32 logical (the notch strip), text-height content, nothing under the housing */
+.bar { position: absolute; left: 0; right: 0; top: 0; height: 32px; box-sizing: border-box; padding: 0 10px;
+  display: flex; align-items: center; justify-content: space-between; font: 500 13px var(--ui-font);
+  color: var(--shell-ink); user-select: none; }
+.bar .side { display: flex; align-items: center; height: 100%; gap: 2px; }
+.bar .notch-gap { flex: none; width: var(--notch-w); }
+/* hover reveals a control's bounds (agartha visual.md); the bar's groups are pills */
+.bar .item { height: 24px; padding: 0 8px; border-radius: 12px; border: 0; background: none; color: inherit; font: inherit;
+  display: flex; align-items: center; gap: 6px; cursor: default; font-variant-numeric: tabular-nums; }
+.bar button.item { cursor: pointer; }
+.bar .item:hover { background: rgb(var(--hi) / 0.1); }
+.bar .item[aria-expanded=true] { background: rgb(var(--hi) / 0.16); } /* the open page's group keeps its fill */
+.bar .dim { color: rgb(from var(--shell-ink) r g b / 0.6); }
+/* a window fullscreen: the bar white on the notch grown across the strip; hover glows rather than filling or turning
+   to glass (the owner, 2026-12-10) */
+.screen[data-fs] .bar { color: #fff; }
+.screen[data-fs] .bar .item:is(:hover, [aria-expanded=true]) { background: none !important; box-shadow: none !important;
+  filter: drop-shadow(0 0 2px rgb(var(--hi) / 0.9)) drop-shadow(0 0 8px rgb(var(--hi) / 0.6)); }
+.screen[data-fs] .bar .ag-pills button:hover { filter: drop-shadow(0 0 4px rgb(var(--hi) / 0.8)); }
+
+/* the control centre: content inside the shell's right panel, clipped to the panel's height while it grows.
+   flat rows and tiles, monochrome, state in the glyph (visual.md: components); sliders thin with a small thumb. */
+.cc { position: absolute; right: 0; top: 32px; overflow: hidden; color: var(--shell-ink); font: 13px var(--ui-font); }
+.cc .inner { padding: var(--pad); padding-top: calc(var(--pad) * 0.6); display: flex; flex-direction: column; gap: calc(var(--pad) * 0.6); box-sizing: border-box; }
+.cc-row { box-sizing: border-box; border-radius: var(--r); background: rgb(var(--hi) / 0.06); display: flex; align-items: center; gap: 10px; }
+.cc-row { height: 40px; padding: 0 6px 0 12px; }
+.cc-row .chev:hover { background-color: rgb(var(--hi) / 0.1); }
+.glyph { width: 16px; height: 16px; flex: none; color: inherit; }
+.chev { width: 26px; height: 28px; border-radius: calc(var(--r) * 0.7); display: flex; align-items: center; justify-content: center; color: rgba(245,245,248,.6); flex: none; }
+.slider { flex: 1; position: relative; height: 20px; cursor: pointer; touch-action: none; }
+.slider .track { position: absolute; left: 0; right: 0; top: 8px; height: 4px; border-radius: 2px; background: rgb(var(--hi) / 0.18); }
+.slider .fill { position: absolute; left: 0; top: 8px; height: 4px; border-radius: 2px; background: rgb(from var(--shell-ink) r g b / 0.9); }
+.slider .thumb { position: absolute; top: 4px; width: 12px; height: 12px; margin-left: -6px; border-radius: 6px; background: var(--shell-ink); }
+.cc-row .val { width: 30px; text-align: right; font-size: 11px; color: rgba(245,245,248,.6); font-variant-numeric: tabular-nums; }
+
+/* the launcher: content inside the shell's centre panel (grown out of the notch) */
+.launcher { position: absolute; top: 32px; overflow: hidden; color: var(--shell-ink); font: 13px var(--ui-font); }
+.launcher .inner { padding: var(--pad); padding-top: calc(var(--pad) * 0.6); box-sizing: border-box; }
+.launcher .search { height: 36px; border-radius: var(--r); background: rgb(var(--hi) / 0.08); display: flex; align-items: center; gap: 8px; padding: 0 12px; }
+.launcher input { flex: 1; font: inherit; font-size: 15px; color: var(--shell-ink); background: none; border: 0; outline: none; }
+.launcher input::placeholder { color: rgb(from var(--shell-ink) r g b / 0.45); }
+.launcher .apps { margin-top: 6px; display: flex; flex-direction: column; gap: 1px; }
+.launcher .apps button { display: flex; flex-direction: column; align-items: flex-start; gap: 1px; text-align: left; font: inherit; color: inherit;
+  background: none; border: 0; border-radius: var(--r); padding: 6px 12px; cursor: pointer; }
+.launcher .apps button small { font-size: 11px; color: rgb(from var(--shell-ink) r g b / 0.6); }
+.launcher .apps button:hover { background: rgb(var(--hi) / 0.07); }
+.launcher .apps button[data-sel] { background: rgb(var(--hi) / 0.13); }
+
+/* ---- beside the screen: the keys as buttons (never over the screen) ---- */
+.controls { position: fixed; left: 0; top: 0; bottom: 0; width: 220px; box-sizing: border-box; padding: 18px 14px; overflow-y: auto;
+  display: flex; flex-direction: column; gap: 5px; color: #aaa; background: #161618; border-right: 1px solid #222; z-index: 10000; }
+.controls h2 { font: 600 11px system-ui; letter-spacing: 0.06em; text-transform: uppercase; color: #777; margin: 12px 0 2px; }
+.controls h2:first-child { margin-top: 0; }
+.controls h2 small { text-transform: none; letter-spacing: 0; font-weight: 400; }
+.controls button { font: inherit; color: #ddd; background: #232327; border: 1px solid #2e2e33; border-radius: 6px; padding: 5px 8px;
+  cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 6px; text-align: left; }
+.controls button:hover { background: #2e2e34; border-color: #444; }
+.controls button[aria-pressed=true] { background: #34343c; border-color: #666; color: #fff; }
+.controls kbd { font: 11px ui-monospace, monospace; color: #888; }
+.controls .chords { display: flex; flex-direction: column; gap: 4px; }
+.controls .chords button { padding: 3px 8px; font-size: 12px; }
+.controls .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
+.controls .gestures { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
+.controls .gestures button { justify-content: center; }
+.controls .g-note { min-height: 16px; font-size: 11px; color: #8a9a9a; }
+.controls label { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+.controls select { font: inherit; color: #ddd; background: #232327; border: 1px solid #2e2e33; border-radius: 6px; padding: 3px 4px; }
+.controls .keys { font-size: 11px; line-height: 1.5; color: #777; margin: 10px 0 0; }
+
+/* ---- the panel's pages (shell/panel.js) ---- */
+.cc button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+.cc .chev:hover { background: rgb(var(--hi) / 0.1); }
+.cc-back { display: flex; align-items: center; gap: 6px; height: 28px; padding: 0 8px 0 2px !important; border-radius: calc(var(--r) * 0.7) !important; font-weight: 600 !important; align-self: flex-start; }
+.cc-back:hover { background: rgb(var(--hi) / 0.1) !important; }
+.cc-label { font-size: 11px; color: rgb(from var(--shell-ink) r g b / 0.5); padding: 4px 4px 0; }
+.cc-list { display: flex; flex-direction: column; gap: 1px; border-radius: var(--r); overflow: hidden; }
+.cc-choice { display: flex; align-items: center; gap: 10px; height: 40px; padding: 0 12px !important; background: rgb(var(--hi) / 0.06) !important; text-align: left; }
+.cc-choice:hover { background: rgb(var(--hi) / 0.1) !important; }
+.cc-choice .txt, .cc-row .grow { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.cc-choice .sub { font-size: 11px; color: rgb(from var(--shell-ink) r g b / 0.55); }
+.cc-choice .check { margin-left: auto; }
+.cc-empty { padding: 14px 12px; color: rgb(from var(--shell-ink) r g b / 0.5); background: rgb(var(--hi) / 0.04); }
+.cc-row .app-name { width: 70px; font-size: 12px; color: rgb(from var(--shell-ink) r g b / 0.75); }
+.switch { width: 34px; height: 20px; border-radius: 10px !important; background: rgb(var(--hi) / 0.18) !important; position: relative; flex: none; margin-right: 6px; }
+.switch i { position: absolute; left: 3px; top: 3px; width: 14px; height: 14px; border-radius: 7px; background: var(--shell-ink); transition: none; }
+.switch[aria-checked=true] { background: rgb(from var(--shell-ink) r g b / 0.85) !important; }
+.switch[aria-checked=true] i { left: 17px; background: #1c1c20; }
+.meter { flex: 1; height: 4px; border-radius: 2px; background: rgb(var(--hi) / 0.18); overflow: hidden; margin-right: 8px; }
+.meter i { display: block; height: 100%; background: rgb(from var(--shell-ink) r g b / 0.9); }
+.bar .count { font-size: 11px; margin-left: 4px; font-variant-numeric: tabular-nums; }
+.bar .count:empty { display: none; }
+
+/* the launcher's results */
+.launcher .results button { flex-direction: row !important; align-items: center !important; gap: 10px !important; }
+.launcher .results .txt { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.launcher .results .glyph { color: rgb(from var(--shell-ink) r g b / 0.6); }
+
+
+/* the modes' hint out of the notch: the line in the strip, the list below it */
+.hint { position: absolute; top: 0; color: var(--shell-ink); font: 13px var(--ui-font); pointer-events: none; visibility: hidden; }
+.mode-line { height: 32px; display: flex; align-items: center; white-space: nowrap; }
+.mode-line .half { flex: 1; min-width: 0; display: flex; align-items: center; gap: 14px; padding: 0 14px; overflow: hidden; }
+.mode-line .half.l { justify-content: flex-end; }
+.mode-line b { font-weight: 600; }
+.mode-line span { color: rgb(from var(--shell-ink) r g b / 0.75); }
+kbd { font: 11px ui-monospace, "JetBrains Mono", monospace; }
+.hint kbd { display: inline-block; min-width: 14px; padding: 1px 5px; margin-right: 5px; border-radius: 5px; background: rgb(var(--hi) / 0.14); color: var(--shell-ink); text-align: center; }
+.mode-list { box-sizing: border-box; padding: calc(var(--pad) * 0.6) calc(var(--pad) * 2) 0 var(--pad); display: flex; flex-direction: column; gap: 4px; }
+.mode-list.cols { display: grid; grid-template-columns: 1fr 1fr; column-gap: 24px; }
+/* measuring the hint's natural width (main.js, fitHint) */
+.hint.measure { width: max-content !important; }
+.hint.measure .mode-line .half { flex: none; }
+.hint.measure .mode-list { width: max-content; }
+.mode-line .what { color: rgb(from var(--shell-ink) r g b / 0.5); }
+.mode-row { display: flex; align-items: center; gap: 10px; height: 24px; }
+.mode-row .ks { width: 92px; flex: none; text-align: right; }
+.mode-row.dim { color: rgb(from var(--shell-ink) r g b / 0.55); }
+
+/* the ears fit the current status or controls on either side of the notch. */
+/* the notch (main.js, NOTCH_SHAPES): one width centred on the housing, and a row below the strip when it needs one.
+   black, as the housing is: the notch grown. on a display without one, the island is the shell's (below) */
+.ears { position: absolute; top: 0; height: var(--bar-h); background: #000; border-radius: 0 0 var(--notch-radius) var(--notch-radius); pointer-events: none;
+  visibility: hidden; overflow: hidden; z-index: 970; color: var(--shell-ink, #e4e2e3); font: 500 12px var(--ui-font); }
+.ears[data-over-fullscreen] { z-index: 970; }
+.ear { position: absolute; top: 0; height: var(--bar-h); display: flex; align-items: center; justify-content: center; overflow: hidden; white-space: nowrap; }
+.ear.l { left: 0; } .ear.r { right: 0; }
+.ear > * { display: none; }
+/* recording is an alert, so it takes the one colour (visual.md: colour only for alerts) */
+.ears .rec { width: 8px; height: 8px; border-radius: 4px; background: var(--shell-recording); }
+.ears[data-activity=recording] .rec { display: block; }
+/* what stays in the strip: music playing (a live activity: its art left, a waveform right) and the lock (the padlock) */
+.braille { font-family: "Apple Braille", "DejaVu Sans", "Segoe UI Symbol", var(--ui-font); font-variant-ligatures: none; line-height: 1; white-space: pre; }
+.np-art, .np-wave { position: absolute; display: none; z-index: 1; }
+.ears:is([data-activity=media], [data-activity=media-compact]) :is(.np-art, .np-wave) { display: flex; }
+.np-art { background: #222 center / cover no-repeat; box-shadow: inset 0 0 0 0.5px rgb(var(--hi) / 12%); }
+.np-wave { right: 12px; top: 8px; height: 16px; align-items: center; gap: 2.5px; }
+.np-wave i { width: 3px; height: 3px; border-radius: 1.5px; background: var(--np-tint, var(--shell-ink)); }
+.ears[data-activity=media-compact] { pointer-events: auto; }
+.ears .padlock { width: 14px; height: 14px; overflow: visible; }
+.ears[data-activity=lock] .padlock { display: block; }
+/* the grown notch's concave corners, where it meets the bezel (as stage.js's housing flare); 1 px over the notch, so no
+   seam shows at a fractional edge */
+.notch-flare { position: absolute; top: 0; width: calc(var(--f, 0px) + 1px); height: var(--f, 0px); z-index: 970; pointer-events: none; visibility: hidden; }
+.notch-flare.l { background: radial-gradient(circle var(--f) at 0 100%, transparent calc(var(--f) - 0.5px), #000 var(--f)); }
+.notch-flare.r { background: radial-gradient(circle var(--f) at calc(100%) 100%, transparent calc(var(--f) - 0.5px), #000 var(--f)); }
+.screen[data-notchless] .notch-flare { display: none; }
+.screen[data-notchless] .ears[data-activity=media] .notch-face { padding-left: 38px; padding-right: 44px; }
+/* where the pointer brings the media row out: the notch, while there is music */
+.notch-hit { position: absolute; top: 0; z-index: 969; pointer-events: none; }
+.notch-hit[data-on] { pointer-events: auto; }
+.notch-face { position: absolute; left: 0; right: 0; bottom: 0; height: 30px; display: flex; align-items: center; justify-content: center; padding: 0 14px 2px;
+  box-sizing: border-box; white-space: nowrap; }
+.notch-face > * { display: none; }
+.ears[data-activity=level] .face-level, .ears[data-activity=media] .face-media { display: flex; align-items: center; gap: 8px; }
+.face-level { width: 100%; }
+.face-level [data-level-icon] { display: flex; } .face-level [data-level-icon] .glyph { width: 14px; height: 14px; }
+.ears .level { flex: 1; height: 4px; border-radius: 2px; background: rgb(var(--hi) / 18%); overflow: hidden; }
+.ears .level i { display: block; height: 100%; background: var(--shell-ink, #e4e2e3); box-shadow: 0 0 6px rgb(var(--hi) / 35%); }
+.face-level [data-level-value] { min-width: 30px; text-align: right; font-variant-numeric: tabular-nums; }
+/* opened, the row is the art's height: the art (main.js places it), the title over the artist, the transport */
+.ears[data-activity=media] .notch-face { height: 60px; padding: 0 12px 0 70px; }
+.face-media { width: 100%; justify-content: space-between; }
+.np-text { min-width: 0; display: grid; }
+.np-text b, .np-text s { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.np-text b { font: 500 13px/17px var(--ui-font); }
+.np-text s { text-decoration: none; font: 400 12px/16px var(--ui-font); color: rgb(from var(--shell-ink, #e4e2e3) r g b / 0.6); }
+.media-transport { display: flex; align-items: center; gap: 2px; flex: none; }
+.media-transport button { width: 22px; height: 22px; display: grid; place-items: center; padding: 0; border: 0;
+  border-radius: 5px; color: inherit; background: transparent; cursor: pointer; pointer-events: auto; }
+.media-transport button:hover, .media-transport button:focus-visible { background: rgb(var(--hi) / 15%); }
+.media-transport .glyph { width: 13px; height: 13px; }
+.ears .shackle { transform-box: fill-box; transform-origin: 100% 100%; }
+/* no notch (?screen=monitor-4k): the island is the shell's own, grown from the bar's centre and gone at rest. glass by
+   default: a black shape where there is no hardware would draw a notch that isn't there (?island=black to compare) */
+.screen[data-notchless][data-island=glass] .ears { background: linear-gradient(rgb(var(--hi) / 10%), rgb(var(--hi) / 2%) 60%), rgb(24 24 28 / 72%);
+  -webkit-backdrop-filter: blur(18px) saturate(1.3); backdrop-filter: blur(18px) saturate(1.3);
+  box-shadow: inset 0 -0.5px rgb(var(--hi) / 22%), inset 0.5px 0 rgb(var(--hi) / 10%), inset -0.5px 0 rgb(var(--hi) / 10%), 0 4px 14px rgb(0 0 0 / 30%); }
+.screen[data-notchless] .ears .rec { position: absolute; }
+.screen[data-notchless] .notch-face { height: var(--bar-h); padding-bottom: 0; }
+.screen[data-notchless] .ear.r { right: 50%; transform: translateX(50%); width: auto !important; }
+
+/* capture: the region drag and the colour pick, over everything */
+.capture { position: absolute; inset: 0; z-index: 900; cursor: crosshair; background: rgba(0, 0, 0, 0.25); }
+.capture .sel { position: absolute; box-shadow: 0 0 0 1px #fff, 0 0 0 9999px rgba(0, 0, 0, 0.25); background: transparent; }
+.capture p { position: absolute; left: 50%; bottom: 40px; transform: translateX(-50%); margin: 0; padding: 6px 12px; border-radius: 14px;
+  background: rgb(from var(--shell-card, #28282e) r g b / 80%); color: var(--shell-ink); font: 13px system-ui; }
+.flash { position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none; z-index: 950; }
+
+/* the lock screen, after the xmb (main.js, the lock screen): the wallpaper as a braille dither (src/lib/braille-dither.js),
+   the xmb's clock out of the right edge, the player under it while something plays, and a column on the left. the clock
+   and the player are the shell's material: .lock-glass is their blur, clipped to their outline, and the lock's own lens
+   draws their lit edge, and their glass under the pointer. the blurred wallpaper below is the ground without webgl2 */
+.lock { position: absolute; inset: 0; z-index: 960; color: var(--shell-ink); font: 13px var(--ui-font); opacity: 0; isolation: isolate;
+  --frost: rgb(var(--hi) / 9%); --glow: 0 0 10px rgb(var(--hi) / 55%), 0 0 2px rgb(var(--hi) / 40%); }
+.lock::before { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(rgb(0 0 0 / 18%), rgb(0 0 0 / 18%)), var(--xray-image) center / cover no-repeat;
+  filter: var(--xray-filter, none); }
+.lock-glass { position: absolute; inset: 0; pointer-events: none; clip-path: path('M 0 0 Z');
+  -webkit-backdrop-filter: blur(14px) saturate(1.3); backdrop-filter: blur(14px) saturate(1.3); background: rgb(18 18 24 / 42%); }
+.lock-glass::after { content: ''; position: absolute; inset: 0; background: var(--frost); }
+.lock-clock, .lock-player { position: absolute; right: 0; }
+.lock-clock { top: 64px; height: 52px; padding: 0 28px 0 22px; display: flex; align-items: center; gap: 14px; }
+.lock-time { font: 300 30px/1 var(--ui-font); letter-spacing: -0.01em; font-variant-numeric: tabular-nums; }
+.lock-date { font: 400 13px/1 var(--ui-font); color: rgb(from var(--shell-ink) r g b / 0.7); font-variant-numeric: tabular-nums; }
+.lock-player { top: 140px; width: 300px; box-sizing: border-box; padding: 16px 20px 14px 20px; display: grid; gap: 12px; }
+.lock-player[hidden] { display: none; }
+.lp-cover { font-size: 15px; line-height: 15px; color: rgb(from var(--shell-ink) r g b / calc(0.55 + 0.35 * var(--lit, 0))); overflow: hidden; height: 75px; }
+.lock-player[data-paused] .lp-cover { color: rgb(from var(--shell-ink) r g b / 0.35); }
+.lp-row { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.lp-art { flex: none; width: 44px; height: 44px; border-radius: 10px; background: #222 center / cover no-repeat; box-shadow: inset 0 0 0 0.5px rgb(var(--hi) / 12%); }
+.lp-text { min-width: 0; }
+.lock-it .it-art { display: block; width: 18px; height: 18px; border-radius: 4px; background: #222 center / cover no-repeat; }
+.lp-text b { display: block; font: 400 17px/22px var(--ui-font); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lp-text s { display: block; text-decoration: none; font: 400 12px/16px var(--ui-font); color: rgb(from var(--shell-ink) r g b / 0.6); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lp-transport { display: flex; gap: 6px; margin-left: -6px; }
+.lp-transport button { width: 30px; height: 30px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 15px; background: none; color: inherit; cursor: pointer; }
+.lp-transport button:hover { background: rgb(var(--hi) / 12%); }
+.lp-transport .glyph { width: 15px; height: 15px; }
+.lock-col { position: absolute; left: 160px; top: 40%; width: 360px; }
+.lock-it { position: absolute; left: 0; right: 0; display: grid; grid-template-columns: 26px 1fr; gap: 14px; align-items: start; cursor: default; }
+.lock-it[hidden] { display: none; }
+.lock-it .ico { width: 26px; height: 22px; display: grid; place-items: center; }
+.lock-it .ico .glyph { width: 18px; height: 18px; }
+.lock-it .ico.braille { font-size: 15px; }
+.lock-it b { display: block; font: 400 17px/22px var(--ui-font); text-shadow: 0 0 calc(10px * var(--lit, 0)) rgb(255 255 255 / calc(0.55 * var(--lit, 0))), 0 0 10px rgb(0 0 0 / 80%); }
+.lock-it s, .lock p { text-shadow: 0 0 6px #000, 0 0 2px #000; } /* the dots behind them are busy: a dark ground to read on */
+.lock-it s { display: block; height: 16px; text-decoration: none; font: 400 11px/16px var(--ui-font); color: rgb(from var(--shell-ink) r g b / 0.6); white-space: nowrap; }
+.lock-it input { display: block; margin-top: 6px; width: 220px; height: 30px; box-sizing: border-box; border-radius: 15px; border: 0; outline: none; padding: 0 14px;
+  background: rgb(255 255 255 / calc(0.14 * var(--lit, 0))); color: var(--shell-ink); font: inherit; opacity: var(--lit, 0);
+  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+  /* the same light as the glass's hairline: from the top left, brightest along the top */
+  box-shadow: inset 0 1px 0 -0.5px rgb(var(--hi) / 34%), inset 1px 0 0 -0.5px rgb(var(--hi) / 14%), inset 0 -1px 0 -0.5px rgb(var(--hi) / 6%); }
+.lock-it input::placeholder { color: rgb(from var(--shell-ink) r g b / 0.5); }
+.lock p { position: absolute; left: 160px; bottom: 40px; margin: 0; font-size: 11px; color: rgb(from var(--shell-ink) r g b / 0.45); }
+.lock-sleep { position: absolute; inset: 0; background: #000; opacity: 0; visibility: hidden; }
+.lock[hidden], .capture[hidden] { display: none; }
+
+.bar .ag[hidden] { display: none !important; }
+
+/* ---- agartha's config (tokens.shell; checked against the try agartha vm, 2026-12-03) ----
+   type: inter display 500 at 13 × fontScale 1.1 (the vm's bar digits measure 10.4 logical tall, which is 14.3 px);
+   mono: fragment mono. the bar is the 32 notch strip on the mac (mac-mode.md); the island holds privacy, the bell,
+   the status glyphs and the clock (islandHomeLayout), and routes the control centre and the dash into the panel. */
+.screen[data-shell=agartha] .bar { font: 500 14.3px var(--ui-font); padding: 0 8px 0 7px; }
+.screen[data-shell=agartha] .bar .item { height: 24px; border-radius: 8px; padding: 0 8px; }
+.ag-pills { display: flex; align-items: center; gap: 4px; height: 24px; padding-right: 8px; }
+.ag-pills button { height: 10px; width: 10px; padding: 0; border: 0; border-radius: 3px; background: rgb(var(--hi) / 0.35); cursor: pointer; flex: none; }
+.ag-pills button:hover { background: rgb(var(--hi) / 0.55); }
+.ag-pills button[aria-current=true] { background: var(--shell-active); } /* the current workspace: the wide white pill (the vm) */
+.ag-privacy { display: flex; align-items: center; padding: 0 8px; color: var(--shell-alert); } /* the muted alert colour (visual.md) */
+.ag-clock { gap: 0; font-variant-numeric: tabular-nums; }
+.ag-clock .sep { margin: 0 10px; font-size: 10px; }
+.ag-clock .dim { color: rgb(from var(--shell-ink) r g b / 0.62); }
+
+/* the panel in agartha's style: the narrow control centre (an 8-column grid) and the dash (6 columns of cards) */
+.cc [data-style=agartha] { font: 500 14.3px var(--ui-font); }
+.cc .inner[data-style=agartha] { padding: 14px; padding-top: 14px; gap: 0; position: absolute; right: 0; top: 0; }
+.ag-grid { display: grid; grid-template-columns: repeat(8, 1fr); gap: 6px; }
+.ag-cell { display: flex; align-items: center; gap: 10px; min-width: 0; box-sizing: border-box; }
+.ag-ico { flex: none; width: 26px; height: 26px; border-radius: 7px; display: grid; place-items: center; background: rgb(var(--hi) / 0.07); }
+.ag-ico .glyph { width: 13px; height: 13px; }
+.ag-ico.on { background: var(--shell-active); color: var(--shell-on-active); }
+.ag-user { height: 36px; margin-bottom: 0; } /* rows measured on the vm 2026-12-07: user 36, sliders 39 on a 45 pitch, windows 24 */
+.ag-avatar { flex: none; width: 38px; height: 38px; border-radius: 19px; display: grid; place-items: center; background: rgb(var(--hi) / 0.12); color: rgb(from var(--shell-ink) r g b / 0.85); }
+.ag-avatar .glyph { width: 20px; height: 20px; }
+.ag-user .txt, .ag-row .txt { display: flex; flex-direction: column; min-width: 0; flex: 1; }
+.ag-user .name { font-size: 16px; }
+.ag-user .sub { display: flex; align-items: center; gap: 4px; font-size: 12px; color: rgb(from var(--shell-ink) r g b / 0.62); }
+.glyph.tiny { width: 11px; height: 11px; }
+.ag-slider { height: 39px; }
+.slider.ag { flex: 1; position: relative; height: 22px; cursor: pointer; }
+.slider.ag .track { position: absolute; left: 0; right: 0; top: 5px; height: 12px; border-radius: 6px; background: rgb(var(--hi) / 0.1); }
+.slider.ag .fill { position: absolute; left: 0; top: 5px; height: 12px; border-radius: 6px; background: var(--shell-active); }
+.slider.ag .thumb { position: absolute; top: 1px; width: 3px; height: 20px; margin-left: 4px; border-radius: 1.5px; background: var(--shell-active); }
+.mono { font-family: "Fragment Mono", ui-monospace, monospace; font-size: 12px; color: rgb(from var(--shell-ink) r g b / 0.75); }
+.ag-slider .val { width: 40px; text-align: right; margin-left: 6px; }
+.ag-row { height: 39px; padding: 0 8px 0 6px; border-radius: 8px; background: rgb(var(--hi) / 0.06); cursor: pointer; }
+.ag-row:hover { background: rgb(var(--hi) / 0.1); }
+.ag-row .sub { font-size: 12px; color: rgb(from var(--shell-ink) r g b / 0.62); line-height: 1.1; }
+.ag-row.active { background: var(--shell-active); color: var(--shell-on-active); }
+.ag-row.active .ag-ico { background: none; }
+.ag-row .chev, .ag-slider .chev { margin-left: auto; width: 22px; height: 22px; display: grid; place-items: center; border-radius: 6px; color: rgb(from var(--shell-ink) r g b / 0.8); }
+.ag-apps { height: 24px; padding: 0 10px 0 16px; justify-content: space-between; }
+.ag-apps > .glyph { color: rgb(from var(--shell-ink) r g b / 0.8); }
+.ag-small { height: 24px; justify-content: center; border-radius: 8px; background: rgb(var(--hi) / 0.06); cursor: pointer; margin-top: 5px; }
+.ag-small:hover { background: rgb(var(--hi) / 0.12); }
+.ag-small .glyph { width: 12px; height: 12px; }
+.ag-small.alert { color: var(--shell-alert); }
+
+.cc .inner[data-style=agartha][data-page=calendar] { padding: 10px 12px 10px; }
+/* the clock's page (shell/agartha.js, agarthaDay): the month small and light over the notifications */
+.ag-day { display: flex; flex-direction: column; gap: 10px; }
+.ag-month-head { display: flex; align-items: center; justify-content: space-between; font: 400 15px/20px var(--ui-font); padding: 0 2px; }
+.ag-month-head .dim { color: rgb(from var(--shell-ink) r g b / 0.5); }
+.ag-month-head .nav { display: flex; gap: 2px; }
+.ag-month-head .chev { width: 22px; height: 22px; display: grid; place-items: center; border-radius: 6px; }
+.ag-month-head .chev .glyph { width: 12px; height: 12px; }
+.ag-month .wk, .ag-month .days { display: grid; grid-template-columns: repeat(7, 1fr); text-align: center; }
+.ag-month .wk { font-size: 11px; line-height: 16px; color: rgb(from var(--shell-ink) r g b / 0.45); }
+.ag-month .days span { height: 26px; line-height: 26px; margin: 1px 5px; border-radius: 6px; font-size: 12.5px; font-variant-numeric: tabular-nums; }
+.ag-month .days span.out { color: rgb(from var(--shell-ink) r g b / 0.3); }
+.ag-month .days span.today { background: var(--shell-active); color: var(--shell-on-active); }
+.ag-day .ag-notepage { min-height: 160px; border-top: 0.5px solid rgb(var(--hi) / 10%); padding-top: 10px; }
+.glyph.big { width: 30px; height: 30px; }
+.glyph.dim { opacity: 0.6; }
+.ag-empty { margin: auto; display: flex; flex-direction: column; align-items: center; gap: 10px; font-size: 17px; color: rgb(from var(--shell-ink) r g b / 0.85); }
+.ag-notes { flex: 1; overflow: auto; display: flex; flex-direction: column; gap: 6px; }
+.ag-note-foot { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
+.ag-round { width: 26px; height: 26px; border-radius: 13px; display: grid; place-items: center; background: rgb(var(--hi) / 0.12) !important; }
+.ag-round .glyph { width: 13px; height: 13px; }
+.ag-clear { flex: 1; height: 26px; border-radius: 13px; background: rgb(var(--hi) / 0.08) !important; font-size: 13px !important; color: rgb(from var(--shell-ink) r g b / 0.45) !important; }
+.ag-clear:not([disabled]) { color: rgb(from var(--shell-ink) r g b / 0.85) !important; }
+/* agartha's launcher: no app icons (dankLauncherV2ShowAppIcons false, spotlight apps as a list; design/icons.md) */
+.screen[data-shell=agartha] .launcher .results .glyph { display: none; }
+.screen[data-shell=agartha] .launcher { font: 500 14.3px var(--ui-font); }
+.screen[data-shell=agartha] .launcher .search:focus-within { box-shadow: inset 0 0 0 2px var(--shell-active); }
+/* the spotlight's rows, measured on the vm 2026-12-07: each its own faint card on a 42 pitch (39 tall, 3 apart), the
+   name at large (17) and the description at small (12), text 16 in from the card's edge */
+.screen[data-shell=agartha] .launcher .apps { gap: 3px; }
+.screen[data-shell=agartha] .launcher .apps button { padding: 2px 16px; min-height: 39px; line-height: 1.08; background: rgb(var(--hi) / 0.06); }
+.screen[data-shell=agartha] .launcher .apps button[data-sel] { background: rgb(var(--hi) / 0.2); }
+.screen[data-shell=agartha] .launcher .results .txt > span { font-size: 17px; font-weight: 600; }
+.screen[data-shell=agartha] .launcher .apps button small { font-size: 12px; }
+/* the island's groups (the vm, 2026-12-03): no fill at rest, a full pill on hover (8% white) and while its panel is
+   open (15%); the status pill measures 47 × 24 logical */
+.screen[data-shell=agartha] .bar .item { border-radius: 12px; }
+.screen[data-shell=agartha] .bar .item:hover { background: rgb(var(--hi) / 0.08); }
+.screen[data-shell=agartha] .bar .item[aria-expanded=true] { background: rgb(var(--hi) / 0.15); }
+.screen[data-shell=agartha] .bar .ag-status { padding: 0 10px; }
+/* the dash's handle: a short bar centred at its top (the vm) */
+/* agartha's notifications (the vm's history view): filter chips, cards with the app · time, title, body and Dismiss */
+.ag-notepage { display: flex; flex-direction: column; min-height: 220px; }
+.ag-notecard .ag-empty, .ag-notepage .ag-empty { flex: 1; }
+.ag-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+.ag-chip { display: flex; align-items: center; gap: 4px; height: 24px; padding: 0 10px !important; border-radius: 12px; font-size: 12.5px !important;
+  box-shadow: inset 0 0 0 1px rgb(var(--hi) / 0.35); }
+.ag-chip[aria-pressed=true] { background: rgb(var(--hi) / 0.22) !important; box-shadow: none; }
+.ag-chip .glyph { width: 13px; height: 13px; }
+.ag-note { border-radius: 10px; background: rgb(var(--hi) / 0.08); padding: 10px 12px; display: flex; flex-direction: column; gap: 2px; }
+.ag-note .head { font-size: 12px; color: rgb(from var(--shell-ink) r g b / 0.62); margin-bottom: 4px; }
+.ag-note .title { font-size: 14px; font-weight: 600; }
+.ag-note .body { font-size: 12.5px; color: rgb(from var(--shell-ink) r g b / 0.7); }
+.ag-note .act { align-self: flex-start; margin-top: 8px; font-weight: 700 !important; font-size: 13.5px !important; padding: 2px 0 !important; }
+.ag-note .act:hover { text-decoration: underline; }
+.ag-round.on { background: var(--shell-active) !important; color: var(--shell-on-active); }
+.ag-notepage .ag-notes { max-height: 520px; }
+/* agartha's inline toast (the vm): over the island's items, centred on them; the items fade out as it fades in (--toast,
+   the toast spring). the bell sits in a small dark disc; the text is the bar's, "app · title". the bar's bell is the
+   outline glyph with a dimmed count */
+.screen[data-shell=agartha] .bar .side.right { position: relative; }
+.screen[data-shell=agartha] .bar .side.right > :not(.ag-toast) { opacity: calc(1 - var(--toast, 0)); }
+.bar .ag-toast { position: absolute; inset: 0; z-index: 1; display: flex; align-items: center; justify-content: center; gap: 8px; visibility: hidden;
+  opacity: var(--toast, 0); font: inherit; color: inherit; background: none; border: 0; padding: 0; white-space: nowrap; cursor: pointer; }
+.screen:not([data-shell=agartha]) .bar .ag-toast { display: none; }
+.ag-toast-ic { width: 16px; height: 16px; border-radius: 50%; display: grid; place-items: center; background: rgb(var(--hi) / 0.14); }
+.ag-toast-ic .glyph { width: 10px; height: 10px; }
+.screen[data-shell=agartha] .bar [data-ag-bell] .count { color: rgb(from var(--shell-ink) r g b / 0.62); font-size: inherit; margin-left: 5px; }
+.screen[data-shell=agartha] .bar [data-ag-bell] .glyph { width: 14px; height: 14px; }
+.hold-badge kbd { flex: none; display: inline-block; padding: 1px 6px; border-radius: 5px; background: rgb(var(--hi) / 0.14); color: var(--shell-ink);
+  font: 11px "Fragment Mono", ui-monospace, monospace; }
+/* hold-to-reveal: a key on every window, centred on it. the badges are drawn over the windows, not out of an edge: they
+   label the windows themselves, so they sit on them (a break from the edge rule, on purpose). */
+.hold-layer { position: absolute; inset: 0; pointer-events: none; visibility: hidden; z-index: 29; }
+.hold-badge { position: absolute; left: var(--badge-x); top: var(--badge-y); transform: translate(-50%, -50%);
+  display: flex; flex-direction: column; gap: 6px; padding: 8px 12px; border-radius: 10px; isolation: isolate;
+  background: rgb(from var(--shell-card, #1f2021) r g b / 92%); color: rgb(from var(--shell-ink) r g b / 0.85);
+  font: 500 13px var(--ui-font); box-shadow: inset 0 0 0 0.5px rgb(var(--hi) / 0.28), 0 4px 18px rgba(0, 0, 0, 0.45); }
+.hold-badge::before { content: ''; position: absolute; inset: 0; z-index: -1; border-radius: inherit;
+  background: var(--xray-image) calc(50% + var(--screen-w) / 2 - var(--badge-x)) calc(50% + var(--screen-h) / 2 - var(--badge-y)) / var(--screen-w) var(--screen-h) no-repeat;
+  opacity: calc(0.08 * var(--wallpaper-presence)); filter: var(--xray-filter, none); }
+.hold-badge span { display: flex; align-items: center; gap: 8px; white-space: nowrap; }
+.hold-badge:not(.focused) kbd { font-size: 14px; padding: 3px 8px; background: none; }
+.controls .note { margin: 4px 0 10px; font-size: 11px; line-height: 1.4; color: #888; }
+
+/* ---- the shell's lens (src/lib/shell-lens.js): glass while a surface is summoned, over the blur, under the notch ---- */
+.shell-lens { z-index: auto; }
+
+/* ---- the dock: an option, off (intermediate 1). a shelf out of the bottom edge, its contents clipped to its growth;
+   icons are pills a shade apart at rest (glass is touch: the pointer's plate lights the hovered one); running is a glow
+   under the icon, not a dot of colour ---- */
+.dock { position: absolute; overflow: hidden; visibility: hidden; z-index: 30; color: var(--shell-ink); }
+.dock-inner { position: absolute; left: 0; top: 0; display: flex; gap: 8px; padding: 8px; }
+.dock button { position: relative; width: 36px; height: 36px; border: 0; border-radius: 10px; padding: 0; display: grid; place-items: center;
+  background: rgb(var(--hi) / 6.5%); color: inherit; cursor: default; }
+.dock button .glyph { width: 18px; height: 18px; }
+.dock button[data-running]::after { content: ""; position: absolute; left: 50%; bottom: -7px; width: 4px; height: 3px; margin-left: -2px; border-radius: 50%;
+  background: #fff; box-shadow: 0 0 3px 1px rgb(var(--hi) / 70%), 0 0 7px 2px rgb(var(--hi) / 35%); }
+
+/* the note field (mod+n): the launcher's field, with a pencil and no results */
+.launcher .for-note, .launcher[data-kind=note] .for-search { display: none; }
+.launcher[data-kind=note] .for-note { display: block; }
+.launcher[data-kind=note] .apps { display: none; }

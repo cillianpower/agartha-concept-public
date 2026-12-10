@@ -1,0 +1,118 @@
+/* the shell in libagartha's reactive aqua (the owner, 2026-12-08: "it seems like we still have some inconsistency with
+   some flat blurred sections and some pill shapes, etc. let's work to make it consistent"). one system for the shell
+   and the apps, from docs/systems.md and the gtk overrides:
+   - sizes from inter's line: a control or a one-line row 22, a two-line row 36, a field 26
+   - small corners, the same everywhere: 5 on a control or row, 6 on a card or field; no capsules, no rings, no
+     discs (an avatar stays round: it is a picture, not a control)
+   - one look for "on" and "selected": a soft white fill lit from within, as the gtk selection (libagartha.css), never a
+     solid white plate with dark text
+   - surfaces carry the gel: a faint highlight across their top, and a hairline rim; the focused window the most
+   ?look=installed (or the controls' "shell look") shows agartha as installed, from the vm, for comparison. */
+
+/* ---- the on/selected look, shared ---- */
+.screen[data-look=aqua] { --aqua-on: rgb(var(--hi) / 15%); --aqua-on-glow: inset 0 0 10px rgb(var(--hi) / 9%), inset 0 0.5px rgb(var(--hi) / 28%);
+  --aqua-rest: rgb(var(--hi) / 5%); --aqua-hover: rgb(var(--hi) / 9%); }
+
+/* ---- surfaces: the gel across the top, a hairline rim ---- */
+.screen[data-look=aqua] .cc, .screen[data-look=aqua] .launcher { background-image: linear-gradient(rgb(var(--hi) / 7%), rgb(var(--hi) / 0%) 56px); }
+.screen[data-look=aqua] .tile[data-focused=true] > .app { box-shadow: inset 0 1px rgb(var(--hi) / 14%), inset 0 0 0 0.5px rgb(var(--hi) / 12%); }
+
+/* ---- the bar: groups at 22, square-ish, lit while their panel is open ---- */
+.screen[data-look=aqua][data-shell=agartha] .bar .item { height: 22px; border-radius: 5px; }
+.screen[data-look=aqua][data-shell=agartha] .bar .item:hover { background: var(--aqua-hover); }
+.screen[data-look=aqua][data-shell=agartha] .bar .item[aria-expanded=true] { background: var(--aqua-on); box-shadow: var(--aqua-on-glow); }
+.screen[data-look=aqua] .ag-pills button { width: 8px; height: 8px; border-radius: 2px; }
+.screen[data-look=aqua] .ag-pills button[aria-current=true] { box-shadow: 0 0 6px rgb(var(--hi) / 35%); }
+
+/* ---- the control centre ---- */
+.screen[data-look=aqua] .ag-grid { gap: 4px; }
+.screen[data-look=aqua] .ag-user { height: 36px; }
+.screen[data-look=aqua] .ag-avatar { width: 28px; height: 28px; border-radius: 14px; }
+.screen[data-look=aqua] .ag-avatar .glyph { width: 15px; height: 15px; }
+.screen[data-look=aqua] .ag-ico { width: 22px; height: 22px; border-radius: 5px; background: none; }
+.screen[data-look=aqua] .ag-ico.on { background: var(--aqua-on); box-shadow: var(--aqua-on-glow); color: inherit; }
+.screen[data-look=aqua] .ag-slider { height: 30px; }
+.screen[data-look=aqua] .slider.ag .track { top: 9px; height: 4px; border-radius: 2px; background: rgb(var(--hi) / 14%); }
+.screen[data-look=aqua] .slider.ag .fill { top: 9px; height: 4px; border-radius: 2px; background: rgb(var(--hi) / 85%); box-shadow: 0 0 6px rgb(var(--hi) / 30%); }
+.screen[data-look=aqua] .slider.ag .thumb { top: 4px; width: 14px; height: 14px; margin-left: -7px; border-radius: 7px; background: #e8e8ea;
+  box-shadow: inset 0 -1px 2px rgb(0 0 0 / 18%), 0 1px 3px rgb(0 0 0 / 45%); }
+.screen[data-look=aqua] .ag-row { height: 36px; border-radius: 6px; background: var(--aqua-rest); }
+.screen[data-look=aqua] .ag-row:hover { background: var(--aqua-hover); }
+.screen[data-look=aqua] .ag-row.active { background: var(--aqua-on); box-shadow: var(--aqua-on-glow); color: inherit; }
+.screen[data-look=aqua] .ag-row .chev, .screen[data-look=aqua] .ag-slider .chev, .screen[data-look=aqua] .ag-month-head .chev { border-radius: 5px; }
+.screen[data-look=aqua] .ag-small { height: 22px; border-radius: 5px; background: var(--aqua-rest); }
+.screen[data-look=aqua] .ag-small:hover { background: var(--aqua-hover); }
+
+/* ---- the dash and the notifications ---- */
+.screen[data-look=aqua] .ag-chip { height: 22px; border-radius: 5px; box-shadow: inset 0 0 0 0.5px rgb(var(--hi) / 30%); }
+.screen[data-look=aqua] .ag-chip[aria-pressed=true] { background: var(--aqua-on) !important; box-shadow: var(--aqua-on-glow); }
+.screen[data-look=aqua] .ag-round { width: 22px; height: 22px; border-radius: 5px; background: var(--aqua-rest) !important; }
+.screen[data-look=aqua] .ag-round.on { background: var(--aqua-on) !important; box-shadow: var(--aqua-on-glow); color: inherit; }
+.screen[data-look=aqua] .ag-clear { height: 22px; border-radius: 5px; background: var(--aqua-rest) !important; }
+.screen[data-look=aqua] .ag-note { border-radius: 6px; background: var(--aqua-rest); box-shadow: inset 0 0.5px rgb(var(--hi) / 10%); }
+
+/* ---- the launcher: a field and quiet rows, the selected one lit ---- */
+.screen[data-look=aqua][data-shell=agartha] .launcher .search { height: 26px; border-radius: 6px; }
+.screen[data-look=aqua][data-shell=agartha] .launcher .search:focus-within { box-shadow: inset 0 0 0 0.5px rgb(var(--hi) / 35%), 0 0 10px rgb(var(--hi) / 10%); }
+.screen[data-look=aqua][data-shell=agartha] .launcher .apps { gap: 0; }
+.screen[data-look=aqua][data-shell=agartha] .launcher .apps button { min-height: 36px; border-radius: 6px; background: none; padding: 2px 10px; }
+.screen[data-look=aqua][data-shell=agartha] .launcher .apps button:hover { background: var(--aqua-hover); }
+.screen[data-look=aqua][data-shell=agartha] .launcher .apps button[data-sel] { background: var(--aqua-on); box-shadow: var(--aqua-on-glow); }
+.screen[data-look=aqua][data-shell=agartha] .launcher .results .txt > span { font-size: 14px; font-weight: 600; }
+.screen[data-look=aqua][data-shell=agartha] .launcher .apps button small { font-size: 11px; }
+
+/* ---- the hold's badges, the lock screen ---- */
+.screen[data-look=aqua] .hold-badge { border-radius: 8px; }
+.screen[data-look=aqua] .lock input { width: 200px; height: 26px; border-radius: 6px; background: rgb(var(--hi) / 12%);
+  box-shadow: inset 0 0.5px rgb(var(--hi) / 25%); }
+.screen[data-look=aqua] .lock input:focus { box-shadow: inset 0 0 0 0.5px rgb(var(--hi) / 40%), 0 0 12px rgb(var(--hi) / 12%); }
+.screen[data-look=aqua][data-shell=agartha] .launcher input { font-size: 13px; }
+
+/* ---- matugen in the greys (the owner, 2026-12-08: "the matugen seems to do nothing for the current greys. it should do
+   something but be extremely subtle"). the palette's surface roles are near grey already, so scaling their own chroma
+   did nothing; instead every grey takes a little of the wallpaper's hue at its own lightness: a tint of the primary at
+   the greys' lightness, mixed in at 10% (muted) or 20% (accented). installed: none. ---- */
+.screen[data-palette]:not([data-palette=installed]) { --grey-tint: oklch(from var(--wall-primary) 0.3 0.07 h); --grey-mix: 10%; }
+.screen.screen[data-palette]:not([data-palette=installed]) .gtk-app {
+  --window-bg-color: color-mix(in oklab, #222226, var(--grey-tint) var(--grey-mix));
+  --view-bg-color: color-mix(in oklab, #1d1d20, var(--grey-tint) var(--grey-mix));
+  --headerbar-bg-color: color-mix(in oklab, #2e2e32, var(--grey-tint) var(--grey-mix));
+  --sidebar-bg-color: color-mix(in oklab, #2e2e32, var(--grey-tint) var(--grey-mix));
+  --secondary-sidebar-bg-color: color-mix(in oklab, #28282c, var(--grey-tint) var(--grey-mix));
+  --dialog-bg-color: color-mix(in oklab, #36363a, var(--grey-tint) var(--grey-mix));
+  --popover-bg-color: color-mix(in oklab, #36363a, var(--grey-tint) var(--grey-mix));
+  --thumbnail-bg-color: color-mix(in oklab, #39393d, var(--grey-tint) var(--grey-mix));
+  --chrome-bg: color-mix(in oklab, rgb(40 40 46 / 60%), oklch(from var(--grey-tint) l c h / 60%) var(--grey-mix));
+  --content-bg: color-mix(in oklab, rgb(22 22 25 / 50%), oklch(from var(--grey-tint) l c h / 50%) var(--grey-mix));
+}
+.screen.screen[data-palette]:not([data-palette=installed]) .tile:is([data-app=terminal], [data-app=browser]) > .app {
+  background-color: color-mix(in oklab, rgb(from var(--installed-tint) r g b / var(--material-opacity)), oklch(from var(--grey-tint) l c h / var(--material-opacity)) var(--grey-mix)); }
+.screen.screen[data-palette]:not([data-palette=installed]) .shell-glass::after {
+  background-color: color-mix(in oklab, rgb(from var(--installed-tint) r g b / var(--material-opacity)), oklch(from var(--grey-tint) l c h / var(--material-opacity)) var(--grey-mix)); }
+
+/* ---- the window's radius, for what touches its corners (--win-r: libagartha's header bars, the tab bar, the buttons'
+   inset) and the window's own lit rim, which follows the corner ---- */
+.tile { --win-r: var(--tile-radius); }
+.tile > .app { border-radius: var(--tile-radius); }
+
+/* ---- light mode (main.js setScheme, style.css): the material is the light surface, the greys libadwaita's light ones
+   with the same hue, and the gel stays white: fills darken (--hi is black), light does not. a first pass ---- */
+.screen[data-scheme=light][data-palette]:not([data-palette=installed]) { --grey-tint: oklch(from var(--wall-primary) 0.92 0.04 h); }
+.screen.screen[data-scheme=light][data-palette]:not([data-palette=installed]) .gtk-app {
+  --window-bg-color: color-mix(in oklab, #fafafb, var(--grey-tint) var(--grey-mix));
+  --view-bg-color: color-mix(in oklab, #ffffff, var(--grey-tint) var(--grey-mix));
+  --headerbar-bg-color: color-mix(in oklab, #ffffff, var(--grey-tint) var(--grey-mix));
+  --sidebar-bg-color: color-mix(in oklab, #ebebed, var(--grey-tint) var(--grey-mix));
+  --secondary-sidebar-bg-color: color-mix(in oklab, #f3f3f5, var(--grey-tint) var(--grey-mix));
+  --dialog-bg-color: color-mix(in oklab, #fafafb, var(--grey-tint) var(--grey-mix));
+  --popover-bg-color: color-mix(in oklab, #ffffff, var(--grey-tint) var(--grey-mix));
+  --thumbnail-bg-color: #ffffff;
+  --chrome-bg: color-mix(in oklab, rgb(246 246 248 / 62%), oklch(from var(--grey-tint) l c h / 62%) var(--grey-mix));
+  --content-bg: color-mix(in oklab, rgb(255 255 255 / 55%), oklch(from var(--grey-tint) l c h / 55%) var(--grey-mix));
+}
+.screen.screen[data-scheme=light][data-palette]:not([data-palette=installed]) .tile:is([data-app=terminal], [data-app=browser]) > .app,
+.screen.screen[data-scheme=light][data-palette]:not([data-palette=installed]) .shell-glass::after {
+  background-color: color-mix(in oklab, rgb(from var(--app-surface) r g b / var(--material-opacity)), oklch(from var(--grey-tint) l c h / var(--material-opacity)) var(--grey-mix)); }
+.screen[data-scheme=light][data-look=aqua] { --aqua-on-glow: inset 0 0 10px rgb(255 255 255 / 30%), inset 0 0.5px rgb(255 255 255 / 70%); }
+.screen[data-scheme=light][data-look=aqua] .cc, .screen[data-scheme=light][data-look=aqua] .launcher { background-image: linear-gradient(rgb(255 255 255 / 35%), rgb(255 255 255 / 0%) 56px); }
+.screen[data-scheme=light][data-look=aqua] .tile[data-focused=true] > .app { box-shadow: inset 0 1px rgb(255 255 255 / 60%), inset 0 0 0 0.5px rgb(0 0 0 / 10%); }

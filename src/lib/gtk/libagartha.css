@@ -1,0 +1,252 @@
+/* libagartha: what agartha changes from libadwaita, additively. every rule here sits under
+     [data-gtk="libagartha"]:not([data-la-off~="<id>"])
+   so each change can be turned off on its own and the rule falls back to adwaita.css exactly. the ids, their reasons
+   and the spec lines they come from are in libagartha.js (OVERRIDES); keep the two in step.
+   porting: gtk css has no attribute selectors on the window, so on the desktop each block becomes one file of the
+   theme, included or not. */
+
+/* ---- translucent-chrome: headerbars, tab bars and sidebars translucent over niri's blur; content opaque only for media ---- */
+[data-gtk="libagartha"]:not([data-la-off~="translucent-chrome"]) .gtk-app {
+  --chrome-bg: rgb(40 40 46 / 60%); /* the shell's own surface tint, at agartha's popupTransparency (0.6) */
+  background-color: transparent;
+}
+[data-gtk="libagartha"]:not([data-la-off~="translucent-chrome"]) .gtk-app .g-headerbar,
+[data-gtk="libagartha"]:not([data-la-off~="translucent-chrome"]) .gtk-app .g-tabbar,
+[data-gtk="libagartha"]:not([data-la-off~="translucent-chrome"]) .gtk-app .g-sidebar-pane { background-color: var(--chrome-bg); }
+[data-gtk="libagartha"]:not([data-la-off~="translucent-chrome"]) .gtk-app .g-headerbar { box-shadow: inset 0 -1px rgb(var(--hi) / 6%); }
+[data-gtk="libagartha"]:not([data-la-off~="translucent-chrome"]) .gtk-app .g-sidebar-pane { box-shadow: inset -1px 0 rgb(var(--hi) / 6%); }
+/* content: conditionally opaque (the owner, 2026-12-03: "web pages certainly, docs with images certainy. raw txt files,
+   IDE, file browsing, no."). text and lists sit on a darker translucent view; a view marked data-content="media" keeps
+   adwaita's opaque view colour. the content tint (0.5) is a stand-in, not decided. */
+[data-gtk="libagartha"]:not([data-la-off~="translucent-chrome"]) .gtk-app {
+  --content-bg: rgb(22 22 25 / 50%);
+}
+[data-gtk="libagartha"]:not([data-la-off~="translucent-chrome"]) .gtk-app .g-view,
+[data-gtk="libagartha"]:not([data-la-off~="translucent-chrome"]) .gtk-app .g-content-pane { background-color: var(--content-bg); }
+[data-gtk="libagartha"]:not([data-la-off~="translucent-chrome"]) .gtk-app [data-content="media"] { background-color: var(--view-bg-color); }
+
+/* ---- monochrome: no accent; the one primary action is a white fill. colour is for alerts ---- */
+[data-gtk="libagartha"]:not([data-la-off~="monochrome"]) .gtk-app {
+  --accent-bg-color: rgb(var(--hi) / 88%);
+  --accent-fg-color: #1d1d20;
+  --accent-color: #ffffff;
+}
+[data-gtk="libagartha"]:not([data-la-off~="monochrome"]) .gtk-app .g-button.suggested:hover { background-color: #ffffff; }
+/* light mode: the monochrome primary is a dark fill with light ink (--hi is black there) */
+[data-gtk="libagartha"]:not([data-la-off~="monochrome"])[data-scheme=light] .gtk-app { --accent-fg-color: #ffffff; --accent-color: #1d1d20; }
+[data-gtk="libagartha"]:not([data-la-off~="monochrome"])[data-scheme=light] .gtk-app .g-button.suggested:hover { background-color: #000000; }
+[data-gtk="libagartha"]:not([data-la-off~="monochrome"]) .gtk-app .g-banner { background-color: color-mix(in srgb, white 10%, var(--window-bg-color)); }
+
+/* ---- levels: three greys, each with one meaning ---- */
+[data-gtk="libagartha"]:not([data-la-off~="levels"]) .gtk-app {
+  --level-2: 60%; /* secondary: supplementary information */
+  --level-3: 35%; /* tertiary: off, empty or disabled */
+  --dim-opacity: 60%;
+  --disabled-opacity: 35%;
+  color: rgb(var(--hi) / 92%);
+}
+
+/* ---- type: agartha's face at macos's sizes, 13 body and 11 secondary ---- */
+[data-gtk="libagartha"]:not([data-la-off~="type"]) .gtk-app {
+  --font: var(--ui-font, "Inter Display"), Inter, system-ui, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, monospace;
+  --font-size: 13px;
+  --caption-size: 11px;
+  --heading-weight: 600;
+}
+[data-gtk="libagartha"]:not([data-la-off~="type"]) .gtk-app .g-headerbar .g-title { font-weight: 600; }
+[data-gtk="libagartha"]:not([data-la-off~="type"]) .gtk-app .g-row .text .subtitle { font-size: 11px; }
+
+/* ---- flat-buttons: buttons are plain text; only the primary action has a fill ---- */
+[data-gtk="libagartha"]:not([data-la-off~="flat-buttons"]) .gtk-app { --button-weight: 400; }
+[data-gtk="libagartha"]:not([data-la-off~="flat-buttons"]) .gtk-app .g-button:not(.suggested),
+[data-gtk="libagartha"]:not([data-la-off~="flat-buttons"]) .gtk-app .g-entry,
+[data-gtk="libagartha"]:not([data-la-off~="flat-buttons"]) .gtk-app .g-spin { background-color: transparent; }
+[data-gtk="libagartha"]:not([data-la-off~="flat-buttons"]) .gtk-app .g-entry,
+[data-gtk="libagartha"]:not([data-la-off~="flat-buttons"]) .gtk-app .g-spin { box-shadow: inset 0 0 0 1px rgb(var(--hi) / 12%); }
+[data-gtk="libagartha"]:not([data-la-off~="flat-buttons"]) .gtk-app .g-button.destructive { background-color: transparent; }
+[data-gtk="libagartha"]:not([data-la-off~="flat-buttons"]) .gtk-app .g-list { box-shadow: none; }
+
+/* ---- hover-bounds: hover shows a control's shape, also on controls already lit; no transition ---- */
+[data-gtk="libagartha"]:not([data-la-off~="hover-bounds"]) .gtk-app .g-button,
+[data-gtk="libagartha"]:not([data-la-off~="hover-bounds"]) .gtk-app .g-switch,
+[data-gtk="libagartha"]:not([data-la-off~="hover-bounds"]) .gtk-app .g-switch::after,
+[data-gtk="libagartha"]:not([data-la-off~="hover-bounds"]) .gtk-app .g-tab,
+[data-gtk="libagartha"]:not([data-la-off~="hover-bounds"]) .gtk-app .g-row { transition: none; }
+[data-gtk="libagartha"]:not([data-la-off~="hover-bounds"]) .gtk-app .g-button:not(.suggested):hover { background-color: rgb(var(--hi) / 10%); }
+[data-gtk="libagartha"]:not([data-la-off~="hover-bounds"]) .gtk-app .g-button:not(.suggested):active { background-color: rgb(var(--hi) / 16%); }
+[data-gtk="libagartha"]:not([data-la-off~="hover-bounds"]) .gtk-app .g-button[aria-pressed=true]:not(.suggested) { background-color: rgb(var(--hi) / 14%); }
+[data-gtk="libagartha"]:not([data-la-off~="hover-bounds"]) .gtk-app .g-button[aria-pressed=true]:not(.suggested):hover { background-color: rgb(var(--hi) / 20%); }
+[data-gtk="libagartha"]:not([data-la-off~="hover-bounds"]) .gtk-app .g-row.activatable:hover,
+[data-gtk="libagartha"]:not([data-la-off~="hover-bounds"]) .gtk-app .g-menuitem:hover { background-color: rgb(var(--hi) / 8%); }
+[data-gtk="libagartha"]:not([data-la-off~="hover-bounds"]) .gtk-app .g-nav .g-navrow[aria-selected=true]:hover,
+[data-gtk="libagartha"]:not([data-la-off~="hover-bounds"]) .gtk-app .g-tab[aria-selected=true]:hover { background-color: rgb(var(--hi) / 16%); }
+
+/* ---- flat-toggles: small and flat, nothing in the thumb, the track carries the state ---- */
+[data-gtk="libagartha"]:not([data-la-off~="flat-toggles"]) .gtk-app .g-switch { width: 32px; height: 18px; padding: 2px; border-radius: 9px;
+  background-color: rgb(var(--hi) / 20%); }
+[data-gtk="libagartha"]:not([data-la-off~="flat-toggles"]) .gtk-app .g-check:not([aria-checked=true]),
+[data-gtk="libagartha"]:not([data-la-off~="flat-toggles"]) .gtk-app .g-radio:not([aria-checked=true]) { box-shadow: inset 0 0 0 1.5px rgb(var(--hi) / 30%); }
+[data-gtk="libagartha"]:not([data-la-off~="flat-toggles"]) .gtk-app .g-switch::after { top: 2px; left: 2px; width: 14px; height: 14px;
+  box-shadow: none; background-color: rgb(var(--hi) / 70%); }
+[data-gtk="libagartha"]:not([data-la-off~="flat-toggles"]) .gtk-app .g-switch[aria-checked=true] { background-color: rgb(var(--hi) / 85%); }
+[data-gtk="libagartha"]:not([data-la-off~="flat-toggles"]) .gtk-app .g-switch[aria-checked=true]::after { left: 16px; background-color: #1d1d20; }
+[data-gtk="libagartha"]:not([data-la-off~="flat-toggles"]) .gtk-app .g-check,
+[data-gtk="libagartha"]:not([data-la-off~="flat-toggles"]) .gtk-app .g-radio { width: 16px; height: 16px; border-radius: 4px; }
+[data-gtk="libagartha"]:not([data-la-off~="flat-toggles"]) .gtk-app .g-radio { border-radius: 50%; }
+[data-gtk="libagartha"]:not([data-la-off~="flat-toggles"]) .gtk-app .g-check[aria-checked=true]::after { left: 5.5px; top: 2px; width: 4px; height: 8px; border-width: 0 1.5px 1.5px 0; }
+[data-gtk="libagartha"]:not([data-la-off~="flat-toggles"]) .gtk-app .g-radio[aria-checked=true]::after { inset: 5px; }
+
+/* ---- thin-sliders: a thin track and a small round thumb ---- */
+[data-gtk="libagartha"]:not([data-la-off~="thin-sliders"]) .gtk-app .g-scale { height: 20px; padding: 0 6px; }
+[data-gtk="libagartha"]:not([data-la-off~="thin-sliders"]) .gtk-app .g-scale .trough { top: 8px; height: 4px; }
+[data-gtk="libagartha"]:not([data-la-off~="thin-sliders"]) .gtk-app .g-scale .thumb { top: -4px; width: 12px; height: 12px; margin-left: -6px; box-shadow: none; background-color: #f5f5f8; }
+[data-gtk="libagartha"]:not([data-la-off~="thin-sliders"]) .gtk-app .g-progress { height: 4px; }
+
+/* ---- radii: niri's radius (the desktop's --r, from the notch on the mac) and its multiples, concentric ---- */
+[data-gtk="libagartha"]:not([data-la-off~="radii"]) .gtk-app {
+  --button-radius: var(--r, 10px);
+  --card-radius: var(--r, 10px);
+  --menu-radius: var(--r, 10px);
+  --popover-radius: calc(var(--r, 10px) * 1.5); /* the menu's rows (r) plus the popover's padding (r / 2) */
+  --dialog-radius: var(--pr, 20px);
+  --window-radius: var(--r, 10px);
+}
+[data-gtk="libagartha"]:not([data-la-off~="radii"]) .gtk-app .g-popover,
+[data-gtk="libagartha"]:not([data-la-off~="radii"]) .gtk-app .g-popover.menu { padding: calc(var(--r, 10px) / 2); }
+[data-gtk="libagartha"]:not([data-la-off~="radii"]) .gtk-app .g-check { border-radius: calc(var(--r, 10px) * 0.4); }
+
+/* ---- compact: sized for a pointer, smaller than adwaita's touch-friendly sizes ---- */
+[data-gtk="libagartha"]:not([data-la-off~="compact"]) .gtk-app .g-headerbar { min-height: 38px; padding: 4px 6px; }
+[data-gtk="libagartha"]:not([data-la-off~="compact"]) .gtk-app .g-button { min-height: 28px; min-width: 28px; padding: 3px 9px; }
+[data-gtk="libagartha"]:not([data-la-off~="compact"]) .gtk-app .g-button.image { padding: 3px; }
+[data-gtk="libagartha"]:not([data-la-off~="compact"]) .gtk-app .g-button.pill { padding: 6px 22px; }
+[data-gtk="libagartha"]:not([data-la-off~="compact"]) .gtk-app .g-entry { min-height: 28px; }
+[data-gtk="libagartha"]:not([data-la-off~="compact"]) .gtk-app .g-row { min-height: 40px; padding: 4px 12px; }
+[data-gtk="libagartha"]:not([data-la-off~="compact"]) .gtk-app .g-nav .g-navrow { min-height: 30px; padding: 0 10px; }
+[data-gtk="libagartha"]:not([data-la-off~="compact"]) .gtk-app .g-tab { min-height: 28px; }
+[data-gtk="libagartha"]:not([data-la-off~="compact"]) .gtk-app .g-menuitem { min-height: 28px; padding: 0 10px; }
+[data-gtk="libagartha"]:not([data-la-off~="compact"]) .gtk-app .g-close { width: 20px; height: 20px; min-width: 20px; min-height: 20px; }
+
+/* ---- blurred-menus: popovers and context menus blurred and translucent, as the shell's are ---- */
+[data-gtk="libagartha"]:not([data-la-off~="blurred-menus"]) .gtk-app .g-popover {
+  background-color: rgb(54 54 58 / 60%);
+  -webkit-backdrop-filter: blur(var(--blur, 18px)) var(--tone, saturate(1.3) brightness(0.7) contrast(0.8));
+  backdrop-filter: blur(var(--blur, 18px)) var(--tone, saturate(1.3) brightness(0.7) contrast(0.8));
+}
+
+/* ---- muted-alerts: the alert colour muted (a stand-in: agartha takes it from the wallpaper) ---- */
+[data-gtk="libagartha"]:not([data-la-off~="muted-alerts"]) .gtk-app {
+  --destructive-bg-color: #a8564f;
+  --destructive-color: #e39a91;
+}
+
+/* ---- bare-headerbar: no title, no close button; the app's own controls stay (spec/shell.md, 2026-12-08) ---- */
+[data-gtk="libagartha"]:not([data-la-off~="bare-headerbar"]) .gtk-app .g-headerbar .g-title,
+[data-gtk="libagartha"]:not([data-la-off~="bare-headerbar"]) .gtk-app .g-headerbar .g-close { display: none; }
+
+/* ---- aqua-compact: 32 bars, 22 controls (docs/systems.md: inter's 16 line + 6; a bar is a control + 5 each side) ---- */
+[data-gtk="libagartha"]:not([data-la-off~="aqua-compact"]) .gtk-app { --button-radius: 5px; --menu-radius: 4px; --popover-radius: 8px; }
+[data-gtk="libagartha"]:not([data-la-off~="aqua-compact"]) .gtk-app .g-headerbar,
+[data-gtk="libagartha"]:not([data-la-off~="aqua-compact"]) .gtk-app .g-tabbar,
+[data-gtk="libagartha"]:not([data-la-off~="aqua-compact"]) .gtk-app .bottombar { min-height: 32px; padding: 5px; gap: 4px; box-sizing: border-box; }
+[data-gtk="libagartha"]:not([data-la-off~="aqua-compact"]) .gtk-app .g-headerbar .start,
+[data-gtk="libagartha"]:not([data-la-off~="aqua-compact"]) .gtk-app .g-headerbar .end { gap: 2px; }
+[data-gtk="libagartha"]:not([data-la-off~="aqua-compact"]) .gtk-app .g-button { min-height: 22px; min-width: 22px; padding: 0 8px; border-radius: 5px; }
+[data-gtk="libagartha"]:not([data-la-off~="aqua-compact"]) .gtk-app .g-button.image { padding: 0 3px; }
+[data-gtk="libagartha"]:not([data-la-off~="aqua-compact"]) .gtk-app .g-entry { min-height: 22px; border-radius: 5px; }
+[data-gtk="libagartha"]:not([data-la-off~="aqua-compact"]) .gtk-app .g-row { min-height: 36px; padding: 3px 10px; }
+[data-gtk="libagartha"]:not([data-la-off~="aqua-compact"]) .gtk-app .g-nav .g-navrow { min-height: 22px; padding: 0 8px; border-radius: 5px; }
+[data-gtk="libagartha"]:not([data-la-off~="aqua-compact"]) .gtk-app .g-tab { min-height: 22px; }
+[data-gtk="libagartha"]:not([data-la-off~="aqua-compact"]) .gtk-app .g-popover.menu { padding: 4px; }
+[data-gtk="libagartha"]:not([data-la-off~="aqua-compact"]) .gtk-app .g-menuitem { min-height: 22px; padding: 0 8px; gap: 8px; }
+[data-gtk="libagartha"]:not([data-la-off~="aqua-compact"]) .gtk-app .g-menusep { margin: 4px 0; }
+
+/* ---- context-actions: the primary menu's button leaves the header bar (its items join the context menu, files.js) ---- */
+[data-gtk="libagartha"]:not([data-la-off~="context-actions"]) .gtk-app [data-act="appmenu"] { display: none; }
+
+/* ---- focus-depth: the focused window carries the gel and the glow; the rest go flatter, dimmer, less saturated ---- */
+[data-gtk="libagartha"]:not([data-la-off~="focus-depth"]) [data-focused="true"] .gtk-app .g-headerbar,
+[data-gtk="libagartha"]:not([data-la-off~="focus-depth"]) [data-focused="true"] .gtk-app .bottombar {
+  background-image: linear-gradient(rgb(var(--hi) / 13%), rgb(var(--hi) / 4%) 55%, rgb(var(--hi) / 1%));
+  box-shadow: inset 0 1px rgb(var(--hi) / 22%), inset 0 -1px rgb(var(--hi) / 6%); }
+[data-gtk="libagartha"]:not([data-la-off~="focus-depth"]) [data-focused="true"] .gtk-app .bottombar { box-shadow: inset 0 1px rgb(var(--hi) / 10%); }
+/* the selection glows rather than shines (the owner, 2026-12-08, of the first try: "maybe the list selection gradient
+   is a bit much on the left. perhaps it should be more like a glow or subtler"): a soft fill lit from within */
+[data-gtk="libagartha"]:not([data-la-off~="focus-depth"]) [data-focused="true"] .gtk-app [aria-selected="true"] {
+  background-image: none;
+  box-shadow: inset 0 0 10px rgb(var(--hi) / 9%), 0 0 10px rgb(var(--hi) / 6%); }
+[data-gtk="libagartha"]:not([data-la-off~="focus-depth"]) [data-focused="false"] .gtk-app {
+  filter: saturate(0.45) brightness(0.76); }
+[data-gtk="libagartha"]:not([data-la-off~="focus-depth"]) [data-focused="false"] .gtk-app .g-headerbar { background-image: none; }
+[data-gtk="libagartha"]:not([data-la-off~="focus-depth"]) [data-focused="false"] .gtk-app [aria-selected="true"] {
+  background-color: rgb(var(--hi) / 7%); box-shadow: none; }
+
+/* ---- aqua-lists: the list as mavericks drew it. faint alternate stripes, column heads with hairline dividers,
+   the selection running the row's width (square ends, as aqua's did, in the white of monochrome). drawn on nautilus's list (.listview), gtk's columnview ---- */
+[data-gtk="libagartha"]:not([data-la-off~="aqua-lists"]) .gtk-app .listview .head { font-weight: 500; font-size: 11px;
+  box-shadow: inset 0 -0.5px rgb(var(--hi) / 14%); margin: 0 -8px 2px; padding: 0 18px; position: sticky; top: -8px; z-index: 1;
+  background: linear-gradient(rgb(var(--hi) / 6%), rgb(var(--hi) / 2%)); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+[data-gtk="libagartha"]:not([data-la-off~="aqua-lists"]) .gtk-app .listview .head > * + * { box-shadow: inset 0.5px 0 rgb(var(--hi) / 12%); padding-left: 8px; }
+[data-gtk="libagartha"]:not([data-la-off~="aqua-lists"]) .gtk-app .listview .item { border-radius: 0; margin: 0 -8px; padding: 0 18px; }
+[data-gtk="libagartha"]:not([data-la-off~="aqua-lists"]) .gtk-app .listview .item:nth-child(odd) { background-color: rgb(var(--hi) / 3%); }
+[data-gtk="libagartha"]:not([data-la-off~="aqua-lists"]) .gtk-app .listview .item[aria-selected=true] { background-color: rgb(var(--hi) / 15%); }
+
+/* ---- sliding-selection: one plate carries a single selection between rows (slide.js copies the row's fill onto it
+   and marks the row data-slid). off, the plate is hidden and the rows draw their own fills again ---- */
+[data-gtk="libagartha"]:not([data-la-off~="sliding-selection"]) .la-slide { display: block !important; position: absolute; left: 0; top: 0;
+  z-index: -1; pointer-events: none; will-change: transform; }
+[data-gtk="libagartha"]:not([data-la-off~="sliding-selection"]) [data-slid] { background-color: transparent !important;
+  background-image: none !important; box-shadow: none !important; }
+
+/* ---- focus-depth, aware of the corners it touches (the owner, 2026-12-08: "we also should make some of the depth and
+   gradient effects be aware of corner radii it touches"): a header bar at the window's top takes the window's radius
+   (--win-r, set by the window) on the corners it shares, so its gradient and its lit top edge follow the corner
+   rather than being cut square by it ---- */
+[data-gtk="libagartha"]:not([data-la-off~="focus-depth"]) .gtk-app > .g-headerbar:first-child { border-radius: var(--win-r, 0px) var(--win-r, 0px) 0 0; }
+[data-gtk="libagartha"]:not([data-la-off~="focus-depth"]) .gtk-app .g-sidebar-pane > .g-headerbar:first-child { border-top-left-radius: var(--win-r, 0px); }
+[data-gtk="libagartha"]:not([data-la-off~="focus-depth"]) .gtk-app .g-content-pane > .g-headerbar:first-child { border-top-right-radius: var(--win-r, 0px); }
+[data-gtk="libagartha"]:not([data-la-off~="focus-depth"]) .gtk-app.no-sidebar .g-content-pane > .g-headerbar:first-child { border-top-left-radius: var(--win-r, 0px); }
+[data-gtk="libagartha"]:not([data-la-off~="focus-depth"]) .gtk-app.narrow .g-content-pane > .g-headerbar:first-child { border-top-left-radius: var(--win-r, 0px); }
+
+/* ---- small-glass: glass for touch, glow for state (concepts/small-glass, rounds 3 and 4). the plate is the glass:
+   round 2's edge, measured off macos 27's controls, on the plate instead of on every control; nothing at rest is glass.
+   after the rules it replaces, so it wins at the same specificity ---- */
+[data-gtk="libagartha"]:not([data-la-off~="small-glass"]) > .pointer-plate { mix-blend-mode: normal; background: rgb(var(--hi) / 9%);
+  box-shadow: inset 0 0.5px rgb(var(--hi) / 32%), inset 0 -0.5px rgb(var(--hi) / 20%), inset 0.5px 0 rgb(0 0 0 / 22%),
+    inset -0.5px 0 rgb(0 0 0 / 22%), inset 0 0 1.5px rgb(var(--hi) / 16%); }
+[data-gtk="libagartha"]:not([data-la-off~="small-glass"]) > .pointer-plate[data-press] { background: rgb(var(--hi) / 14%); }
+/* idle: a shade apart, no outline, fields too (flat buttons stay bare, as the header's are until the plate is on them) */
+[data-gtk="libagartha"]:not([data-la-off~="small-glass"]) .gtk-app .g-button:not(.flat):not(.suggested) { background-color: rgb(var(--hi) / 6.5%); box-shadow: none; }
+[data-gtk="libagartha"]:not([data-la-off~="small-glass"]) .gtk-app .g-entry,
+[data-gtk="libagartha"]:not([data-la-off~="small-glass"]) .gtk-app .g-spin { background-color: rgb(var(--hi) / 6.5%); box-shadow: none; }
+/* no gel: glass and aqua's gradient don't meet */
+[data-gtk="libagartha"]:not([data-la-off~="small-glass"]) [data-focused="true"] .gtk-app .g-headerbar,
+[data-gtk="libagartha"]:not([data-la-off~="small-glass"]) [data-focused="true"] .gtk-app .bottombar { background-image: none; box-shadow: inset 0 -1px rgb(var(--hi) / 6%); }
+/* state is glow, on the text only: no fill, no box, the weight unchanged (the xmb: "never weight"); the halo is the
+   xmb's 3 + 10 px on a 34 px label, scaled to 13 px. out of focus it is a touch weaker, and focus-depth's dimming of the whole window does the rest */
+[data-gtk="libagartha"]:not([data-la-off~="small-glass"]) .gtk-app [aria-selected="true"] { background-color: transparent !important; background-image: none !important;
+  box-shadow: none !important; color: rgb(var(--hi)); text-shadow: 0 0 1.2px rgb(var(--hi) / 55%), 0 0 3.8px rgb(var(--hi) / 35%); }
+[data-gtk="libagartha"]:not([data-la-off~="small-glass"]) [data-focused="false"] .gtk-app [aria-selected="true"] { text-shadow: 0 0 1.2px rgb(var(--hi) / 50%), 0 0 3.8px rgb(var(--hi) / 32%); }
+/* the glow reads against its neighbours: the xmb set the rest at 45% white. here the unselected rows and tabs step back
+   to 70%, so a selected label at full white with its halo stands out even in a window out of focus */
+[data-gtk="libagartha"]:not([data-la-off~="small-glass"]) .gtk-app .g-navrow:not([aria-selected="true"]),
+[data-gtk="libagartha"]:not([data-la-off~="small-glass"]) .gtk-app .g-tab:not([aria-selected="true"]) { color: rgb(var(--hi) / 70%); }
+[data-gtk="libagartha"]:not([data-la-off~="small-glass"]) .la-slide { display: none !important; }
+
+/* ---- light-type: labels at 300 (inter display light, loaded by stage.js); headings keep theirs ---- */
+[data-gtk="libagartha"]:not([data-la-off~="light-type"]) .gtk-app { font-weight: 300; --button-weight: 300; }
+[data-gtk="libagartha"]:not([data-la-off~="light-type"]) .bar, [data-gtk="libagartha"]:not([data-la-off~="light-type"]) .cc, [data-gtk="libagartha"]:not([data-la-off~="light-type"]) .launcher { font-weight: 300; }
+
+/* ---- inter-variable: inter, variable, as the face of the shell and the apps (optical sizes on); inter display under it ---- */
+[data-gtk="libagartha"]:not([data-la-off~="inter-variable"]) { --ui-font: "Inter Var", "Inter Display", Inter, system-ui, sans-serif; font-optical-sizing: auto; }
+
+/* ---- light-type, the legible floor: small text keeps 400, light stops where it would stop being read ---- */
+[data-gtk="libagartha"]:not([data-la-off~="light-type"]) .gtk-app .caption,
+[data-gtk="libagartha"]:not([data-la-off~="light-type"]) .gtk-app .g-row .text .subtitle,
+[data-gtk="libagartha"]:not([data-la-off~="light-type"]) .cc-tile .sub,
+[data-gtk="libagartha"]:not([data-la-off~="light-type"]) .cc-label,
+[data-gtk="libagartha"]:not([data-la-off~="light-type"]) .launcher .apps button small,
+[data-gtk="libagartha"]:not([data-la-off~="light-type"]) .note-head,
+[data-gtk="libagartha"]:not([data-la-off~="light-type"]) .cal .wk span { font-weight: 400; }
+[data-gtk="libagartha"]:not([data-la-off~="light-type"]) .lock-time { font-weight: 200; }

@@ -1,0 +1,45 @@
+{
+  "_source": "matugen 4.2.0, scheme-neutral, dark, source colour index 0",
+  "palettes": {
+    "above-sea": {
+      "surface": "#121314",
+      "surface_container": "#1f2020",
+      "on_surface": "#e4e2e3",
+      "primary": "#bac9d1",
+      "on_primary": "#253239",
+      "tertiary": "#b4cad6"
+    },
+    "forest-fog": {
+      "surface": "#131412",
+      "surface_container": "#1f201e",
+      "on_surface": "#e4e2de",
+      "primary": "#c1cab4",
+      "on_primary": "#2b3324",
+      "tertiary": "#becbae"
+    },
+    "metal-wave": {
+      "surface": "#131315",
+      "surface_container": "#201f21",
+      "on_surface": "#e5e2e3",
+      "primary": "#c2c6d6",
+      "on_primary": "#2c303d",
+      "tertiary": "#c0c6dc"
+    },
+    "moon-mountain": {
+      "surface": "#131315",
+      "surface_container": "#1f1f21",
+      "on_surface": "#e4e2e3",
+      "primary": "#c2c6d6",
+      "on_primary": "#2b303c",
+      "tertiary": "#bfc6dc"
+    },
+    "pine-hill": {
+      "surface": "#121413",
+      "surface_container": "#1f201f",
+      "on_surface": "#e3e2e0",
+      "primary": "#bacbbf",
+      "on_primary": "#25342b",
+      "tertiary": "#b4ccbd"
+    }
+  }
+}

@@ -1,0 +1,30 @@
+/* ghostty's tabs (tabs.js): libadwaita's tab bar as libagartha's aqua would draw it. 32 tall, tabs 22 sharing
+   the width; the open tab lit, and lit more in the focused window (focus-depth); a tab's × on hover */
+.tabhost { position: absolute; inset: 0; }
+.tabhost .pages > .page { position: absolute; inset: 0; display: flex; flex-direction: column; overflow: hidden; }
+.tabhost .pages { position: absolute; left: 0; right: 0; bottom: 0; top: 0; }
+.tabhost .pages > .app { position: absolute; inset: 0; }
+.tabbar { position: absolute; left: 0; right: 0; top: 0; height: 0; overflow: hidden; border-radius: var(--win-r, 0px) var(--win-r, 0px) 0 0; display: flex; align-items: center; gap: 4px;
+  padding: 0 5px; box-sizing: border-box; background: linear-gradient(rgb(255 255 255 / 7%), rgb(255 255 255 / 2%)) , rgb(20 20 24 / 30%);
+  box-shadow: inset 0 -0.5px rgb(255 255 255 / 12%); font: 500 12px "Inter Display", system-ui; color: rgb(255 255 255 / 92%); }
+[data-focused="true"] .tabbar { background: linear-gradient(rgb(255 255 255 / 13%), rgb(255 255 255 / 3%)), rgb(20 20 24 / 30%);
+  box-shadow: inset 0 1px rgb(255 255 255 / 18%), inset 0 -0.5px rgb(255 255 255 / 12%); }
+.tabbar .tabs { flex: 1; display: flex; gap: 2px; min-width: 0; }
+.tabbar .tab { flex: 1 1 0; min-width: 0; height: 22px; display: flex; align-items: center; justify-content: center; position: relative;
+  padding: 0 22px; border-radius: 5px; color: rgb(255 255 255 / 60%); cursor: default; }
+.tabbar .tab span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tabbar .tab:hover { background: rgb(255 255 255 / 8%); }
+.tabbar .tab[aria-selected="true"] { color: rgb(255 255 255 / 95%); background: rgb(255 255 255 / 12%); }
+[data-focused="true"] .tabbar .tab[aria-selected="true"] { background: rgb(255 255 255 / 15%);
+  box-shadow: inset 0 0 10px rgb(255 255 255 / 9%), 0 0 10px rgb(255 255 255 / 6%); }
+.tabbar .tab .x { position: absolute; left: 4px; width: 16px; height: 16px; border-radius: 4px; display: grid; place-items: center;
+  font-style: normal; font-size: 13px; opacity: 0; }
+.tabbar .tab:hover .x { opacity: 0.7; }
+.tabbar .tab .x:hover { opacity: 1; background: rgb(255 255 255 / 14%); }
+.tabbar .newtab { flex: none; width: 22px; height: 22px; border: 0; border-radius: 5px; background: none; color: rgb(255 255 255 / 70%); font: 400 16px/1 system-ui; }
+.tabbar .newtab:hover { background: rgb(255 255 255 / 10%); }
+[data-focused="false"] .tabbar { filter: saturate(0.4) brightness(0.75); }
+
+/* focus has depth (the owner, 2026-12-08): the terminal out of focus goes flatter, dimmer and less saturated, as the
+   gtk apps do under libagartha's focus-depth */
+[data-gtk="libagartha"]:not([data-la-off~="focus-depth"]) [data-focused="false"] .tabhost .term { filter: saturate(0.4) brightness(0.68); }

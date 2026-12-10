@@ -1,0 +1,288 @@
+/* libadwaita, the baseline libagartha extends. dark only for now.
+   values from libadwaita's own stylesheet, main at 3f74c22c (2026-12-01): src/stylesheet/_colors.scss (the dark named
+   colours), _palette.scss (blue_3, red_3), _common.scss (radii), widgets/_buttons.scss, _header-bar.scss, _switch.scss,
+   _scale.scss, _lists.scss, _entries.scss, _checks.scss, _popovers.scss, _menus.scss, _misc.scss (cards, toasts),
+   _labels.scss (the type scale), _progress-bar.scss. fetched 2026-12-03.
+
+   class names: .g-<node> stands for the gtk node or style class of the same name (.g-headerbar is headerbar,
+   .g-button.suggested is button.suggested-action, .g-list is list.boxed-list). the prefix keeps them apart from the
+   desktop's own classes. a rule here should port to gtk css almost as written.
+
+   libagartha (libagartha.css) only adds to this file, scoped so each of its changes can be turned off on its own. */
+
+.gtk-app {
+  /* _colors.scss, @media (prefers-color-scheme: dark) */
+  --window-bg-color: #222226;
+  --window-fg-color: #ffffff;
+  --view-bg-color: #1d1d20;
+  --view-fg-color: #ffffff;
+  --headerbar-bg-color: #2e2e32;
+  --headerbar-fg-color: #ffffff;
+  --headerbar-shade-color: rgb(0 0 6 / 36%);
+  --sidebar-bg-color: #2e2e32;
+  --sidebar-fg-color: #ffffff;
+  --sidebar-border-color: rgb(0 0 6 / 36%);
+  --secondary-sidebar-bg-color: #28282c;
+  --card-bg-color: rgb(255 255 255 / 8%);
+  --card-fg-color: #ffffff;
+  --card-shade-color: rgb(0 0 6 / 36%);
+  --dialog-bg-color: #36363a;
+  --popover-bg-color: #36363a;
+  --popover-shade-color: rgb(0 0 6 / 25%);
+  --thumbnail-bg-color: #39393d;
+  --shade-color: rgb(0 0 6 / 25%);
+  /* accent: blue_3, the default; accent_color is its standalone form (oklab, l at least 0.85 in dark) */
+  --accent-bg-color: #3584e4;
+  --accent-fg-color: #ffffff;
+  --accent-color: oklab(from #3584e4 max(l, 0.85) a b);
+  /* destructive: red_4 in dark */
+  --destructive-bg-color: #c01c28;
+  --destructive-fg-color: #ffffff;
+  --destructive-color: oklab(from #c01c28 max(l, 0.85) a b);
+  --toast-bg-color: #505053;
+  --border-opacity: 15%;
+  --dim-opacity: 55%;
+  --disabled-opacity: 50%;
+  --border-color: color-mix(in srgb, currentColor var(--border-opacity), transparent);
+  /* _common.scss */
+  --button-radius: 9px;
+  --card-radius: 12px;
+  --menu-radius: 9px;
+  --popover-radius: 15px;
+  --dialog-radius: 15px;
+  --window-radius: 15px;
+  /* the type: adwaita sans 11 pt, which is 14.67 px at gtk's 96 dpi */
+  --font: "Adwaita Sans", Inter, system-ui, sans-serif;
+  --mono: "Adwaita Mono", "JetBrains Mono", ui-monospace, monospace;
+  --font-size: 14.67px;
+  --caption-size: 82%;
+  --heading-weight: 700;
+  --button-weight: 700;
+  /* the three levels libagartha names; adwaita has one: dim at 55% */
+  --level-2: var(--dim-opacity);
+  --level-3: var(--disabled-opacity);
+
+  color: var(--window-fg-color);
+  background-color: var(--window-bg-color);
+  font-family: var(--font);
+  font-size: var(--font-size);
+  line-height: normal;
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+  cursor: default;
+}
+
+/* light (the desktop's light mode, main.js setScheme): libadwaita's light _colors.scss, the roles the dark block
+   sets. from libadwaita 1.6's defaults, to check against the try agartha vm with a light gtk */
+.screen[data-scheme=light] .gtk-app {
+  --window-bg-color: #fafafb;
+  --window-fg-color: rgb(0 0 6 / 80%);
+  --view-bg-color: #ffffff;
+  --view-fg-color: rgb(0 0 6 / 80%);
+  --headerbar-bg-color: #ffffff;
+  --headerbar-fg-color: rgb(0 0 6 / 80%);
+  --headerbar-shade-color: rgb(0 0 6 / 12%);
+  --sidebar-bg-color: #ebebed;
+  --sidebar-fg-color: rgb(0 0 6 / 80%);
+  --sidebar-border-color: rgb(0 0 6 / 7%);
+  --secondary-sidebar-bg-color: #f3f3f5;
+  --card-bg-color: #ffffff;
+  --card-fg-color: rgb(0 0 6 / 80%);
+  --card-shade-color: rgb(0 0 6 / 7%);
+  --dialog-bg-color: #fafafb;
+  --popover-bg-color: #ffffff;
+  --popover-shade-color: rgb(0 0 6 / 14%);
+  --thumbnail-bg-color: #ffffff;
+  --shade-color: rgb(0 0 6 / 7%);
+  --accent-color: oklab(from #3584e4 min(l, 0.5) a b);
+  --destructive-bg-color: #e01b24;
+}
+.gtk-app *, .gtk-app *::before, .gtk-app *::after { box-sizing: border-box; }
+.gtk-app svg.g-icon { width: 16px; height: 16px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+
+/* ---- type (_labels.scss) ---- */
+.gtk-app .title-1 { font-weight: 800; font-size: 181%; }
+.gtk-app .title-2 { font-weight: 800; font-size: 136%; }
+.gtk-app .title-3 { font-weight: 700; font-size: 136%; }
+.gtk-app .title-4 { font-weight: 700; font-size: 118%; }
+.gtk-app .heading { font-weight: var(--heading-weight); }
+.gtk-app .caption { font-size: var(--caption-size); line-height: 140%; }
+.gtk-app .caption-heading { font-size: var(--caption-size); font-weight: 700; }
+.gtk-app .dim { color: color-mix(in srgb, currentColor var(--level-2), transparent); }
+.gtk-app .dimmer { color: color-mix(in srgb, currentColor var(--level-3), transparent); }
+.gtk-app .monospace { font-family: var(--mono); }
+
+/* ---- headerbar (_header-bar.scss): 47 tall, padding 6 7 7 7, a shade below ---- */
+.gtk-app .g-headerbar { flex: none; min-height: 47px; padding: 6px 7px 7px; display: flex; align-items: center; gap: 6px;
+  color: var(--headerbar-fg-color); background-color: var(--headerbar-bg-color); box-shadow: inset 0 -1px var(--headerbar-shade-color);
+  position: relative; z-index: 1; }
+.gtk-app .g-headerbar .start, .gtk-app .g-headerbar .end { display: flex; align-items: center; gap: 6px; }
+.gtk-app .g-headerbar .end { margin-left: auto; }
+.gtk-app .g-headerbar .g-title { position: absolute; left: 50%; transform: translateX(-50%); font-weight: 700; white-space: nowrap;
+  max-width: 50%; overflow: hidden; text-overflow: ellipsis; pointer-events: none; text-align: center; }
+.gtk-app .g-headerbar .g-title .caption { display: block; font-weight: 400; }
+.gtk-app .g-headerbar.flat { background: transparent; box-shadow: none; }
+/* the window controls: one close button, circular, 24 (windowcontrols > button: 22 + padding) */
+.gtk-app .g-close { width: 24px; height: 24px; min-height: 0; padding: 0; border-radius: 50%; margin-left: 6px; }
+.gtk-app .g-close svg.g-icon { width: 12px; height: 12px; stroke-width: 1.8; }
+
+/* ---- buttons (_buttons.scss): 24 + 5/10 padding, radius 9, bold, currentColor 10/15/30% ---- */
+.gtk-app .g-button { appearance: none; font: inherit; font-weight: var(--button-weight); color: inherit; min-height: 34px; min-width: 34px;
+  padding: 5px 10px; border: 0; border-radius: var(--button-radius); display: inline-flex; align-items: center; justify-content: center;
+  gap: 6px; background-color: color-mix(in srgb, currentColor 10%, transparent); cursor: default; white-space: nowrap;
+  transition: background 200ms cubic-bezier(0.25, 0.46, 0.45, 0.94), box-shadow 200ms cubic-bezier(0.25, 0.46, 0.45, 0.94); }
+.gtk-app .g-button:hover { background-color: color-mix(in srgb, currentColor 15%, transparent); }
+.gtk-app .g-button:active { background-color: color-mix(in srgb, currentColor 30%, transparent); }
+.gtk-app .g-button[aria-pressed=true], .gtk-app .g-button.checked { background-color: color-mix(in srgb, currentColor 30%, transparent); }
+.gtk-app .g-button:disabled { opacity: var(--disabled-opacity); }
+.gtk-app .g-button:focus-visible { outline: 2px solid color-mix(in srgb, var(--accent-color) 50%, transparent); outline-offset: -2px; }
+.gtk-app .g-button.image { padding: 5px; min-width: 34px; }
+.gtk-app .g-button.flat { background: transparent; }
+.gtk-app .g-button.flat:hover { background-color: color-mix(in srgb, currentColor 7%, transparent); }
+.gtk-app .g-button.flat:active, .gtk-app .g-button.flat[aria-pressed=true] { background-color: color-mix(in srgb, currentColor 16%, transparent); }
+.gtk-app .g-button.suggested { color: var(--accent-fg-color); background-color: var(--accent-bg-color); }
+.gtk-app .g-button.suggested:hover { background-color: color-mix(in srgb, var(--accent-bg-color) 90%, white); }
+.gtk-app .g-button.destructive { color: var(--destructive-color); background-color: color-mix(in srgb, currentColor 15%, transparent); }
+.gtk-app .g-button.destructive:hover { background-color: color-mix(in srgb, currentColor 20%, transparent); }
+.gtk-app .g-button.pill { padding: 10px 32px; border-radius: 9999px; }
+.gtk-app .g-button.circular { border-radius: 9999px; padding: 5px; }
+.gtk-app .g-linked { display: inline-flex; }
+.gtk-app .g-linked > .g-button:not(:first-child) { border-top-left-radius: 0; border-bottom-left-radius: 0; }
+.gtk-app .g-linked > .g-button:not(:last-child) { border-top-right-radius: 0; border-bottom-right-radius: 0; margin-right: 1px; }
+
+/* ---- entries (_entries.scss): 34 tall, radius 9, the button's fill ---- */
+.gtk-app .g-entry { display: flex; align-items: center; gap: 6px; min-height: 34px; padding: 0 9px; border-radius: var(--button-radius);
+  background-color: color-mix(in srgb, currentColor 10%, transparent); color: inherit; }
+.gtk-app .g-entry:focus-within { outline: 2px solid color-mix(in srgb, var(--accent-color) 50%, transparent); outline-offset: -2px; }
+.gtk-app .g-entry input { flex: 1; min-width: 0; font: inherit; color: inherit; background: none; border: 0; outline: none; padding: 0; }
+.gtk-app .g-entry input::placeholder { color: color-mix(in srgb, currentColor var(--level-2), transparent); }
+.gtk-app .g-entry svg.g-icon { opacity: 0.7; }
+
+/* ---- switch (_switch.scss): track padding 3, radius 14, a 20 slider; on is the accent ---- */
+.gtk-app .g-switch { position: relative; flex: none; width: 46px; height: 26px; padding: 3px; border-radius: 14px; border: 0;
+  background-color: color-mix(in srgb, currentColor 15%, transparent); cursor: default; transition: background 200ms; }
+.gtk-app .g-switch:hover { background-color: color-mix(in srgb, currentColor 20%, transparent); }
+.gtk-app .g-switch::after { content: ''; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%;
+  background-color: color-mix(in srgb, white 80%, var(--view-bg-color)); box-shadow: 0 2px 4px rgb(0 0 6 / 20%); transition: left 200ms, background 200ms; }
+.gtk-app .g-switch[aria-checked=true] { background-color: var(--accent-bg-color); }
+.gtk-app .g-switch[aria-checked=true]::after { left: 23px; background-color: white; }
+
+/* ---- check and radio (_checks.scss): 14 + padding 3, the accent when on ---- */
+/* unchecked is a 2 px ring of the trough colour, no fill */
+.gtk-app .g-check, .gtk-app .g-radio { flex: none; width: 20px; height: 20px; border-radius: 6px; border: 0; padding: 0; position: relative;
+  background-color: transparent; box-shadow: inset 0 0 0 2px color-mix(in srgb, currentColor 15%, transparent); cursor: default; }
+.gtk-app .g-radio { border-radius: 50%; }
+.gtk-app .g-check:hover, .gtk-app .g-radio:hover { box-shadow: inset 0 0 0 2px color-mix(in srgb, currentColor 20%, transparent); }
+.gtk-app .g-check[aria-checked=true], .gtk-app .g-radio[aria-checked=true] { background-color: var(--accent-bg-color); color: var(--accent-fg-color); box-shadow: none; }
+.gtk-app .g-check[aria-checked=true]::after { content: ''; position: absolute; left: 7px; top: 3px; width: 5px; height: 10px;
+  border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg); }
+.gtk-app .g-radio[aria-checked=true]::after { content: ''; position: absolute; inset: 6px; border-radius: 50%; background: currentColor; }
+.gtk-app .g-checkrow { display: flex; align-items: center; gap: 6px; }
+
+/* ---- scale (_scale.scss): a 6 trough, a 24 × 18 slider, the accent highlight ---- */
+.gtk-app .g-scale { position: relative; height: 30px; padding: 6px; min-width: 120px; flex: 1; touch-action: none; }
+.gtk-app .g-scale .trough { position: absolute; left: 6px; right: 6px; top: 12px; height: 6px; border-radius: 99px;
+  background-color: color-mix(in srgb, currentColor 15%, transparent); }
+.gtk-app .g-scale .highlight { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 99px; background-color: var(--accent-bg-color); }
+.gtk-app .g-scale .thumb { position: absolute; top: -6px; width: 24px; height: 18px; margin-left: -12px; border-radius: 99px;
+  background-color: color-mix(in srgb, white 80%, var(--view-bg-color)); box-shadow: 0 0 0 1px rgb(0 0 6 / 10%), 0 2px 4px rgb(0 0 6 / 20%); }
+.gtk-app .g-scale:hover .thumb { background-color: white; }
+
+/* ---- spin button ---- */
+.gtk-app .g-spin { display: inline-flex; align-items: center; border-radius: var(--button-radius); background-color: color-mix(in srgb, currentColor 10%, transparent); }
+.gtk-app .g-spin input { width: 56px; font: inherit; color: inherit; background: none; border: 0; outline: none; text-align: center; font-variant-numeric: tabular-nums; }
+.gtk-app .g-spin .g-button { background: transparent; border-radius: 0; }
+.gtk-app .g-spin .g-button:hover { background-color: color-mix(in srgb, currentColor 7%, transparent); }
+
+/* ---- dropdown: a button with a chevron; the popover below lists the choices ---- */
+.gtk-app .g-dropdown { justify-content: space-between; min-width: 140px; font-weight: 400; }
+
+/* ---- progress (_progress-bar.scss): an 8 trough ---- */
+.gtk-app .g-progress { height: 8px; border-radius: 99px; background-color: color-mix(in srgb, currentColor 15%, transparent); overflow: hidden; min-width: 150px; }
+.gtk-app .g-progress > i { display: block; height: 100%; border-radius: 99px; background-color: var(--accent-bg-color); }
+.gtk-app .g-spinner { width: 16px; height: 16px; border-radius: 50%; border: 2px solid color-mix(in srgb, currentColor 20%, transparent);
+  border-top-color: currentColor; animation: g-spin 1s linear infinite; flex: none; }
+@keyframes g-spin { to { transform: rotate(360deg); } }
+
+/* ---- lists. boxed lists are cards (_misc.scss .card, _lists.scss list.boxed-list): radius 12, rows 50 tall ---- */
+.gtk-app .g-list { background-color: var(--card-bg-color); color: var(--card-fg-color); border-radius: var(--card-radius); overflow: hidden;
+  box-shadow: 0 0 0 1px rgb(0 0 6 / 3%), 0 1px 3px 1px rgb(0 0 6 / 7%), 0 2px 6px 2px rgb(0 0 6 / 3%); }
+.gtk-app .g-row { display: flex; align-items: center; gap: 12px; min-height: 50px; padding: 6px 12px; }
+.gtk-app .g-list > .g-row + .g-row { box-shadow: inset 0 1px var(--border-color); }
+.gtk-app .g-row.activatable:hover { background-color: color-mix(in srgb, currentColor 4%, transparent); }
+.gtk-app .g-row.activatable:active { background-color: color-mix(in srgb, currentColor 8%, transparent); }
+.gtk-app .g-row .text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.gtk-app .g-row .text .subtitle { font-size: smaller; color: color-mix(in srgb, currentColor var(--level-2), transparent); }
+.gtk-app .g-row .suffix { display: flex; align-items: center; gap: 6px; color: color-mix(in srgb, currentColor var(--level-2), transparent); }
+.gtk-app .g-group { display: flex; flex-direction: column; gap: 12px; }
+.gtk-app .g-group + .g-group { margin-top: 24px; }
+.gtk-app .g-group > .head { display: flex; flex-direction: column; gap: 3px; }
+.gtk-app .g-group > .head .heading { font-weight: var(--heading-weight); }
+.gtk-app .g-group > .head .caption { color: color-mix(in srgb, currentColor var(--level-2), transparent); }
+/* preferences pages: a clamp of 600 (adwaita's AdwClamp default), padded 12 / 24 */
+.gtk-app .g-clamp { max-width: 600px; margin: 0 auto; padding: 24px 12px; }
+
+/* ---- the view: the opaque content area ---- */
+.gtk-app .g-view { background-color: var(--view-bg-color); color: var(--view-fg-color); }
+.gtk-app .g-scroll { overflow: auto; min-height: 0; flex: 1; }
+.gtk-app .g-scroll::-webkit-scrollbar { width: 8px; height: 8px; }
+.gtk-app .g-scroll::-webkit-scrollbar-thumb { background: color-mix(in srgb, currentColor 20%, transparent); border-radius: 99px; }
+
+/* ---- sidebars (_sidebars.scss): .sidebar-pane and .navigation-sidebar; rows margin 6, hover 7%, selected 10% ---- */
+.gtk-app .g-split { flex: 1; display: flex; min-height: 0; }
+.gtk-app .g-sidebar-pane { flex: none; display: flex; flex-direction: column; background-color: var(--sidebar-bg-color); color: var(--sidebar-fg-color);
+  box-shadow: inset -1px 0 var(--sidebar-border-color); min-height: 0; }
+.gtk-app .g-content-pane { flex: 1; display: flex; flex-direction: column; min-width: 0; min-height: 0; background-color: var(--window-bg-color); }
+.gtk-app .g-nav { display: flex; flex-direction: column; gap: 2px; padding: 6px; overflow: auto; }
+.gtk-app .g-nav .g-navrow { display: flex; align-items: center; gap: 12px; min-height: 38px; padding: 0 12px; border-radius: var(--menu-radius); }
+.gtk-app .g-nav .g-navrow:hover { background-color: color-mix(in srgb, currentColor 7%, transparent); }
+.gtk-app .g-nav .g-navrow:active { background-color: color-mix(in srgb, currentColor 16%, transparent); }
+.gtk-app .g-nav .g-navrow[aria-selected=true] { background-color: color-mix(in srgb, currentColor 10%, transparent); }
+.gtk-app .g-nav .g-navrow[aria-selected=true]:hover { background-color: color-mix(in srgb, currentColor 13%, transparent); }
+.gtk-app .g-nav .g-sep { height: 1px; margin: 6px; background: var(--border-color); }
+.gtk-app .g-nav .g-navhead { padding: 12px 12px 6px; font-size: var(--caption-size); font-weight: 700; color: color-mix(in srgb, currentColor var(--level-2), transparent); }
+
+/* ---- popovers and menus (_popovers.scss, _menus.scss): contents padded 8, radius 15, #36363a; menu rows radius 9 ---- */
+.gtk-app .g-popover { position: absolute; z-index: 50; min-width: 120px; padding: 8px; border-radius: var(--popover-radius);
+  background-color: var(--popover-bg-color); color: var(--window-fg-color);
+  box-shadow: 0 0 0 1px rgb(0 0 6 / 3%), 0 1px 3px 1px rgb(0 0 6 / 7%), 0 2px 6px 2px rgb(0 0 6 / 3%), 0 4px 12px rgb(0 0 6 / 25%); }
+.gtk-app .g-popover.menu { padding: 6px; }
+.gtk-app .g-menuitem { display: flex; align-items: center; gap: 12px; min-height: 32px; padding: 0 12px; border-radius: var(--menu-radius);
+  white-space: nowrap; }
+.gtk-app .g-menuitem:hover, .gtk-app .g-menuitem.sel { background-color: color-mix(in srgb, currentColor 10%, transparent); }
+.gtk-app .g-menuitem .accel { margin-left: auto; padding-left: 12px; color: color-mix(in srgb, currentColor var(--dim-opacity), transparent); }
+.gtk-app .g-menuitem.destructive { color: var(--destructive-color); }
+.gtk-app .g-menuitem[aria-disabled=true] { opacity: var(--disabled-opacity); }
+.gtk-app .g-menusep { height: 1px; margin: 6px 0; background: var(--border-color); }
+
+/* ---- dialogs (_dialogs.scss): radius 15, #36363a, the parent dimmed ---- */
+.gtk-app .g-dim { position: absolute; inset: 0; z-index: 60; background: rgb(0 0 6 / 25%); display: flex; align-items: center; justify-content: center; }
+.gtk-app .g-dialog { width: min(372px, 90%); max-height: 90%; border-radius: var(--dialog-radius); background-color: var(--dialog-bg-color);
+  box-shadow: 0 0 0 1px rgb(0 0 6 / 3%), 0 4px 16px rgb(0 0 6 / 35%); display: flex; flex-direction: column; overflow: hidden; }
+.gtk-app .g-dialog .body { padding: 32px 30px 24px; text-align: center; display: flex; flex-direction: column; gap: 10px; }
+.gtk-app .g-dialog .actions { display: flex; gap: 12px; padding: 0 24px 24px; }
+.gtk-app .g-dialog .actions .g-button { flex: 1; }
+.gtk-app .g-dialog.sheet { width: min(480px, 92%); text-align: left; }
+
+/* ---- toasts (_misc.scss toast): #505053, margin 12; banners ---- */
+.gtk-app .g-toasts { position: absolute; left: 0; right: 0; bottom: 0; display: flex; justify-content: center; pointer-events: none; z-index: 70; }
+.gtk-app .g-toast { margin: 12px; min-height: 36px; padding: 6px 6px 6px 16px; border-radius: 9999px; display: flex; align-items: center; gap: 12px;
+  background-color: var(--toast-bg-color); color: white; box-shadow: 0 2px 8px 2px rgb(0 0 6 / 30%); pointer-events: auto; }
+.gtk-app .g-banner { display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 6px 12px 6px 18px;
+  background-color: color-mix(in srgb, var(--accent-bg-color) 30%, var(--window-bg-color)); }
+.gtk-app .g-banner .msg { flex: 1; text-align: center; }
+
+/* ---- tabs (_tab-view.scss): tabs radius 9, the selected one 10% ---- */
+.gtk-app .g-tabbar { flex: none; display: flex; gap: 6px; padding: 3px 6px 6px; background-color: var(--headerbar-bg-color);
+  box-shadow: inset 0 -1px var(--headerbar-shade-color); }
+.gtk-app .g-tab { flex: 1 1 0; max-width: 300px; min-width: 0; min-height: 34px; display: flex; align-items: center; justify-content: center; gap: 6px;
+  padding: 0 4px 0 12px; border-radius: var(--button-radius); white-space: nowrap; position: relative; }
+.gtk-app .g-tab .label { overflow: hidden; text-overflow: ellipsis; flex: 1; text-align: center; }
+.gtk-app .g-tab:hover { background-color: color-mix(in srgb, currentColor 7%, transparent); }
+.gtk-app .g-tab[aria-selected=true] { background-color: color-mix(in srgb, currentColor 10%, transparent); }
+.gtk-app .g-tab .g-button { min-height: 24px; min-width: 24px; width: 24px; height: 24px; padding: 0; border-radius: 50%; background: transparent; }
+.gtk-app .g-tab .g-button:hover { background-color: color-mix(in srgb, currentColor 10%, transparent); }
+
+/* ---- status page (AdwStatusPage) ---- */
+.gtk-app .g-status { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 36px; text-align: center; }
+.gtk-app .g-status svg.g-icon { width: 96px; height: 96px; stroke-width: 0.8; opacity: 0.5; }

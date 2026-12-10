@@ -1,0 +1,28 @@
+/* viewer, on adwaita.css */
+.viewer { display: flex; flex-direction: column; }
+.viewer .canvas { flex: 1; position: relative; overflow: hidden; background: #222226; outline: none; cursor: default; touch-action: none; }
+.viewer .canvas.zoomed { cursor: grab; }
+.tile[data-fullscreen] .viewer .g-headerbar {
+  position: absolute; inset: 0 0 auto; z-index: 1;
+  background: rgb(0 0 0 / 65%); box-shadow: none;
+}
+.tile[data-fullscreen] .viewer .g-headerbar .g-close { display: none; }
+.tile[data-fullscreen] .viewer:not([data-reveal-controls]) :is(.g-headerbar, .osd):not(:focus-within) { visibility: hidden; }
+.viewer .canvas.drag { cursor: grabbing; }
+.viewer .canvas img { position: absolute; left: 50%; top: 50%; transform-origin: 0 0; user-select: none; -webkit-user-drag: none; max-width: none; }
+.viewer .osd { position: absolute; bottom: 12px; right: 12px; display: flex; gap: 2px; padding: 4px; border-radius: 12px;
+  background: rgb(0 0 0 / 50%); color: rgb(var(--hi) / 90%); opacity: 0; transition: opacity 200ms; }
+.viewer .osd.left { right: auto; left: 12px; }
+.viewer .osd .g-button:disabled { opacity: 0.35; }
+.viewer .osd .chev svg.g-icon { width: 12px; height: 12px; }
+.viewer .osd .chev { min-width: 26px; }
+.viewer .canvas:hover .osd { opacity: 1; }
+.viewer .osd .g-button { color: inherit; background: transparent; border-radius: 8px; }
+.viewer .osd .g-button:hover { background: rgb(var(--hi) / 12%); }
+.viewer .osd .zoomv { align-self: center; min-width: 48px; text-align: center; font-variant-numeric: tabular-nums; font-size: var(--caption-size); }
+/* the side arrows of loupe 48 and before; loupe 49 puts them in the bottom-left pill */
+.viewer .nav { position: absolute; top: 50%; transform: translateY(-50%); opacity: 0; transition: opacity 200ms; background: rgb(0 0 0 / 70%) !important;
+  color: rgb(var(--hi) / 90%); border-radius: 9999px !important; }
+.viewer .canvas:hover .nav { opacity: 1; }
+.viewer .nav.prev { left: 12px; } .viewer .nav.next { right: 12px; }
+.viewer .nav:disabled { display: none; }

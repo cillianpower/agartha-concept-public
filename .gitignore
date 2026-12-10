@@ -1,0 +1,8 @@
+node_modules/
+dist/
+.DS_Store
+# the review loop's hand-off file: the session watching it reads it, it isn't history
+concepts/*/submitted.json
+host/mac/build/
+# the round's notes, usage log and screenshots (the note hotkey): what was on the owner's screen, not history
+concepts/*/round/

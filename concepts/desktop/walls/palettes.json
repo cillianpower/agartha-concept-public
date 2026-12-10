@@ -1,0 +1,4 @@
+{
+  "_source": "the public copy carries no test wallpapers (tools/export-public.sh); add some with tools/test-wallpapers.py",
+  "palettes": {}
+}

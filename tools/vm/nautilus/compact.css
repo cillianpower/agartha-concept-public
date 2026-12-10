@@ -1,0 +1,23 @@
+
+/* agartha-concept, 2026-12-08: the header bar kept, compact, no title, no window buttons (spec/shell.md). heights from
+   docs/systems.md: a control is inter's 16 line + 6 = 22, a bar is 22 + 5 + 5 = 32. scratch, not shipped. */
+headerbar, window:not(.ssd-frame) > headerbar.titlebar,
+toolbarview > .top-bar headerbar, toolbarview > .bottom-bar headerbar { min-height: 32px; }
+headerbar > windowhandle > box,
+window:not(.ssd-frame) > headerbar.titlebar > windowhandle > box,
+toolbarview > .top-bar headerbar > windowhandle > box, toolbarview > .bottom-bar headerbar > windowhandle > box { padding: 0 5px; }
+/* nautilus already puts 5px around its path bar and search in its own layout, so the bar adds none vertically */
+headerbar button, headerbar button.image-button, headerbar menubutton > button, headerbar splitbutton > button,
+.toolbar button, .toolbar button.image-button, .toolbar menubutton > button, .toolbar splitbutton > button {
+  min-height: 22px; min-width: 22px; padding: 0 4px; border-radius: 5px; }
+.toolbar { padding: 5px; border-spacing: 5px; }
+headerbar entry, headerbar searchbar entry, .nautilus-pathbar, .nautilus-pathbar > * { min-height: 22px; border-radius: 6px; }
+.nautilus-path-button { margin: 0; min-height: 22px; border-radius: 5px; }
+headerbar button.flat, headerbar button.toggle, headerbar button.image-button.flat, headerbar togglebutton,
+headerbar menubutton > button.flat, headerbar menubutton > button.toggle { min-height: 22px; padding: 0 4px; }
+headerbar button > image, headerbar button > box, headerbar button > label { min-height: 16px; margin: 0; padding: 0; }
+headerbar box.start button { margin-top: 5px; margin-bottom: 5px; }
+/* the bottom bar (back, forward, views): the same 22 controls in a 32 bar */
+actionbar > revealer > box, toolbarview > .top-bar actionbar > revealer > box, toolbarview > .bottom-bar actionbar > revealer > box { padding: 5px; }
+actionbar button, actionbar button.image-button, actionbar button.flat, actionbar button.toggle,
+actionbar menubutton > button, actionbar splitbutton > button, actionbar splitbutton > menubutton > button { min-height: 22px; min-width: 22px; padding: 0 4px; }
