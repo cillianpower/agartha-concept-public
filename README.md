@@ -12,6 +12,20 @@ Agartha is a Linux desktop built on Fedora that tentatively uses niri for its co
 
 Because I have had to work on Agartha from a Mac that cannot boot Linux, I have ended up making a distinct “Mac mode” for Agartha that considers the unique shape and dimensions of current notched MacBook screens when configuring type scale, spacing, corners, etc.
 
+## Design details
+
+**Type and widgets.** The Widget Factory shows the variable Inter type scale alongside libagartha’s buttons, switches, sliders, lists, and menus.
+
+![Light Widget Factory with heading and label samples, buttons, switches, sliders, and a boxed list](docs/screenshots/widget-factory.webp)
+
+**Lock screen.** A light clock face and a compact player sit over a braille rendering of the wallpaper.
+
+![Thin tabular clock numerals and playback controls over a braille-dithered wallpaper](docs/screenshots/lock-screen-type.webp)
+
+**Now playing.** The Mac mode notch expands to show album art, a waveform, and playback controls.
+
+![Expanded Now Playing controls beneath the MacBook notch](docs/screenshots/notch-media.webp)
+
 ![Fastfetch and the detailed braille Earth logo in a floating, translucent terminal over Metal Wave](docs/screenshots/fastfetch.webp)
 
 ## Installation
